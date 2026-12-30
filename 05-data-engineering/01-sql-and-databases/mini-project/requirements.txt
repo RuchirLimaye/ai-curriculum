@@ -1,0 +1,2 @@
+# All tests run locally with SQLite; Postgres is optional via docker-compose.yml.
+pytest

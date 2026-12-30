@@ -1,0 +1,5 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# Optional for production MCP / LangGraph orchestration:
+# pytest>=8.0
+# mcp>=1.0
+# langgraph>=0.2

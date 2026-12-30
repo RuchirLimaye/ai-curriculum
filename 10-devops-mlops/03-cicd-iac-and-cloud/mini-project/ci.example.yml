@@ -1,0 +1,25 @@
+name: ai-service-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint and typecheck
+        run: ruff check . && mypy src
+      - name: Unit tests (mock LLM)
+        run: pytest -q
+      - name: Golden eval gate
+        run: python -m evals --min-recall 0.90
+      - name: Build image with immutable SHA tag
+        run: docker build -t ghcr.io/org/ai-api:${{ github.sha }} .
+      - name: Security scan (Trivy + gitleaks)
+        run: trivy image --exit-code 1 --severity CRITICAL,HIGH ghcr.io/org/ai-api:${{ github.sha }}

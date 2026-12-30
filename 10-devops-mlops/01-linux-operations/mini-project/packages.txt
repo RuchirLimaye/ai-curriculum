@@ -1,0 +1,15 @@
+# Package list for setup.sh (one per line, # for comments)
+git
+curl
+wget
+jq
+tmux
+tree
+htop
+unzip
+netcat-openbsd
+shellcheck
+python3
+python3-venv
+python3-pip
+build-essential

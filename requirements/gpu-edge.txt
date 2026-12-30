@@ -1,0 +1,3 @@
+# Requires NVIDIA GPU + CUDA driver + NVIDIA Container Toolkit / DeepStream SDK
+# vllm>=0.4
+# tensorrt>=10.0

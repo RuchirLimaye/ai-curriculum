@@ -1,0 +1,24 @@
+# AI Engineer Practice Workspace — Master Catalog (Tracks `00`–`14`)
+
+A single-file index of `/home/ruchir/Desktop/Practice` across all 18 chapters (`00`–`17`, with `16`–`17` as optional specializations), 108 modules, runnable pure-Python implementations, unit tests, portfolio projects (`P01`–`P11`), learning management, and reference guides.
+
+| # | Track | Modules | Key Focus |
+|---|---|---|---|
+| 00 | [00-overview](00-overview/) | 4 guides | Roadmap, role comparison, skill map, tools cheatsheet |
+| 01 | [01-foundations](01-foundations/README.md) | 6 (`01`–`06`) | Systems & OS, Networking, Git & Shell, Python, Scientific Computing, SWE |
+| 02 | [02-mathematics-for-ai](02-mathematics-for-ai/README.md) | 8 (`01`–`08`) | Linear Algebra, Differential & Multivariable Calc, Probability, Statistics, Optimization, Info Theory, Numerical Computing |
+| 03 | [03-classical-ml](03-classical-ml/README.md) | 10 (`01`–`10`) | Fundamentals, Regression, Classification, Trees/GBDT, Clustering, Dim Reduction, Evaluation, Feature Eng, Model Selection, Stat Learning |
+| 04 | [04-deep-learning](04-deep-learning/README.md) | 8 (`01`–`08`) | NN Fundamentals, Backprop, Optimization & Training, CNNs, Sequence Models, Attention, Transformers, PyTorch Engineering |
+| 05 | [05-data-engineering](05-data-engineering/README.md) | 8 (`01`–`08`) | SQL/DB Internals, NoSQL/Caching, Formats/Lakehouse, Pipelines, Document Processing, Dataset Quality, Distributed Processing, Streaming |
+| 06 | [06-genai-llm](06-genai-llm/README.md) | 6 (`01`–`06`) | LLM Fundamentals, APIs & Prompting, Serving, Fine-Tuning, Agents & MCP, LLM Evaluation |
+| 07 | [07-rag](07-rag/README.md) | 5 (`01`–`05`) | Information Retrieval (BM25/ANN), RAG Pipeline, Vector DBs, RAG Evaluation, Advanced RAG |
+| 08 | [08-computer-vision](08-computer-vision/README.md) | 12 (`01`–`12`) | Image Fundamentals, Processing & Camera Geometry, DL Vision, Detection, Segmentation & Tracking, Dataset Eng, Eval, OCR, VLMs, Video, TensorRT, DeepStream |
+| 09 | [09-apis-backend](09-apis-backend/README.md) | 11 (`01`–`11`) | HTTP/REST, FastAPI, Clean/Hexagonal Arch, Async, Streaming, Auth, DB, Jobs, Distributed Systems, Reliability, Capstone |
+| 10 | [10-devops-mlops](10-devops-mlops/README.md) | 8 (`01`–`08`) | Linux Ops, Docker, CI/CD/IaC/Cloud, Cloud Net/IAM, Observability/Cost, MLOps/LLMOps, Kubernetes, GPU Computing |
+| 11 | [11-security-governance](11-security-governance/README.md) | 6 (`01`–`06`) | AppSec, AuthN/Z, InfraSec, LLM Security, Data Privacy/Governance, Model Supply Chain |
+| 12 | [12-projects](12-projects/README.md) | 12 (`00` + `P01`–`P11`) | Mini-projects + 11 three-stage portfolio specs |
+| 13 | [13-learning-management](13-learning-management/README.md) | 9 guides | Mastery Matrix, Study Schedule, Assessment Strategy, Learning Plan, Tracker, Interview Prep |
+| 14 | [14-reference](14-reference/README.md) | 6 guides | Master Glossary, Formulas, Commands, Architecture Patterns, Reading List, Research Papers |
+| 15 | [15-speech-and-audio-ai](15-speech-and-audio-ai/README.md) | 6 (`01`–`06`) + MP | Audio Fundamentals, DSP/FFT/Mel, ASR/CTC/Whisper, TTS, VAD/Speaker, Real-Time Voice Agents |
+| 16 | [16-robotics-and-edge-ai](16-robotics-and-edge-ai/README.md) *(Opt. Spec.)* | 5 (`01`–`05`) + MP | Kinematics, ROS 2, RGB-D/LiDAR/SLAM, Motion Planning/Sim2Real, Industrial Control |
+| 17 | [17-specializations](17-specializations/README.md) *(Opt. Spec.)* | 4 (`01`–`04`) | Reinforcement Learning, Causal Inference, Graph ML, Recommender Systems |

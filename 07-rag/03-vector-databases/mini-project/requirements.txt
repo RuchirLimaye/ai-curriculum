@@ -1,0 +1,5 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# Optional for production Qdrant / pgvector integration:
+# pytest>=8.0
+# qdrant-client>=1.12
+# pgvector>=0.3

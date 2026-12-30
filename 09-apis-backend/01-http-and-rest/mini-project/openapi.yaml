@@ -1,0 +1,264 @@
+openapi: 3.1.0
+info:
+  title: Document Service API
+  version: 1.0.0
+  description: Contract-first example API for document ingestion, jobs and search.
+servers:
+  - url: https://api.example.test
+security:
+  - bearerAuth: []
+paths:
+  /v1/documents:
+    post:
+      operationId: createDocument
+      summary: Create a document and queue ingestion
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDocumentRequest' }
+            example: { title: Refund policy, source_uri: 's3://tenant-a/refund.pdf' }
+      responses:
+        '202':
+          description: Document accepted; ingestion is asynchronous.
+          headers:
+            Location: { schema: { type: string }, description: URL of the job resource }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobAccepted' }
+              example: { document_id: doc_123, job_id: job_456, status: queued }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    get:
+      operationId: listDocuments
+      summary: List documents using cursor pagination
+      parameters:
+        - in: query
+          name: status
+          schema: { type: string, enum: [queued, processing, ready, failed] }
+        - in: query
+          name: limit
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - in: query
+          name: cursor
+          schema: { type: string }
+      responses:
+        '200':
+          description: Page of documents
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentPage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /v1/documents/{document_id}:
+    parameters:
+      - in: path
+        name: document_id
+        required: true
+        schema: { type: string }
+    get:
+      operationId: getDocument
+      responses:
+        '200':
+          description: Document metadata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Document' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deleteDocument
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/documents/{document_id}/ingestion-jobs:
+    post:
+      operationId: reingestDocument
+      parameters:
+        - in: path
+          name: document_id
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Re-ingestion queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobAccepted' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/jobs/{job_id}:
+    get:
+      operationId: getJob
+      parameters:
+        - in: path
+          name: job_id
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Job state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/search:
+    post:
+      operationId: searchChunks
+      summary: Search tenant-authorised chunks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SearchRequest' }
+      responses:
+        '200':
+          description: Ranked chunks
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdempotencyKey:
+      in: header
+      name: Idempotency-Key
+      required: false
+      schema: { type: string, maxLength: 128 }
+      description: Makes retries of the same request safe for 24 hours.
+  schemas:
+    CreateDocumentRequest:
+      type: object
+      additionalProperties: false
+      required: [title, source_uri]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 300 }
+        source_uri: { type: string, format: uri }
+        doc_type: { type: string, default: policy }
+        metadata: { type: object, additionalProperties: true }
+    JobAccepted:
+      type: object
+      required: [document_id, job_id, status]
+      properties:
+        document_id: { type: string }
+        job_id: { type: string }
+        status: { type: string, enum: [queued] }
+        created_at: { type: string, format: date-time }
+    Document:
+      type: object
+      required: [id, title, status, created_at]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        status: { type: string, enum: [queued, processing, ready, failed] }
+        created_at: { type: string, format: date-time }
+    DocumentPage:
+      type: object
+      required: [items, has_more]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Document' } }
+        next_cursor: { type: [string, 'null'] }
+        has_more: { type: boolean }
+    Job:
+      type: object
+      required: [id, status]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, running, succeeded, failed] }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        result: { type: [object, 'null'] }
+        error: { type: [string, 'null'] }
+    SearchRequest:
+      type: object
+      additionalProperties: false
+      required: [query]
+      properties:
+        query: { type: string, minLength: 1, maxLength: 4000 }
+        top_k: { type: integer, minimum: 1, maximum: 50, default: 5 }
+        doc_type: { type: [string, 'null'] }
+    SearchResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [chunk_id, text, score, source_uri]
+            properties:
+              chunk_id: { type: string }
+              text: { type: string }
+              score: { type: number }
+              source_uri: { type: string }
+              page: { type: [integer, 'null'] }
+    Problem:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        request_id: { type: [string, 'null'] }
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Authenticated identity lacks the required scope
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Resource not found or not visible to this tenant
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: Idempotency key was reused with a different request body
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    TooLarge:
+      description: Request exceeds upload limit
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: Rate limit exceeded
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds before retry }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Upstream retrieval/model service is unavailable
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected server error; response contains no internal stack trace
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }

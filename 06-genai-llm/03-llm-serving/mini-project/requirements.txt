@@ -1,0 +1,5 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# Optional for GPU serving / load testing:
+# pytest>=8.0
+# vllm>=0.6
+# locust>=2.31

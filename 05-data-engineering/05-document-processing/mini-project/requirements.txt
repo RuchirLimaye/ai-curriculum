@@ -1,0 +1,4 @@
+pypdf
+fpdf2
+beautifulsoup4
+pytest

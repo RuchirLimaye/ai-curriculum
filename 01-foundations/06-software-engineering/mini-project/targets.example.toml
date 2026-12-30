@@ -1,0 +1,22 @@
+concurrency = 5
+retries = 2
+backoff_s = 0.2
+
+[[targets]]
+name = "example"
+url = "https://example.com"
+contains = "Example Domain"
+
+[[targets]]
+name = "httpbin-ok"
+url = "https://httpbin.org/status/200"
+
+[[targets]]
+name = "httpbin-404-expected"
+url = "https://httpbin.org/status/404"
+expected_status = 404
+
+[[targets]]
+name = "httpbin-slow"
+url = "https://httpbin.org/delay/3"
+timeout_s = 1.0

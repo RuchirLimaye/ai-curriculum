@@ -1,0 +1,4 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# Optional for graph/agentic RAG extensions:
+# pytest>=8.0
+# langgraph>=0.2

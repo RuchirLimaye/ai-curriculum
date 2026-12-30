@@ -1,0 +1,5 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# Optional for live OCR / VLM / ColPali:
+# pytest>=8.0
+# docling>=2.0
+# pytesseract>=0.3

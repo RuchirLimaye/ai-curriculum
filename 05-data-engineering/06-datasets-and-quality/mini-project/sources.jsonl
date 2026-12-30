@@ -1,0 +1,2 @@
+{"id":"doc-1","source_uri":"s3://company-policies/hr/leave.pdf","country":"IN","language":"en","policy_version":"2025-Q1","content_hash":"sha256:example","parser_version":"docingest-parse-1","acl_groups":["all-employees"],"raw_retained":true}
+{"id":"doc-2","source_uri":"confluence://hr/benefits","country":"GB","language":"en","policy_version":"2025-Q1","content_hash":"sha256:example2","parser_version":"docingest-parse-1","acl_groups":["all-employees"],"raw_retained":true}

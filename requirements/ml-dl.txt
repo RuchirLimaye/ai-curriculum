@@ -1,0 +1,3 @@
+-r scientific.txt
+scikit-learn>=1.4,<2.0
+torch>=2.2,<3.0

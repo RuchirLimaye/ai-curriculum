@@ -1,0 +1,2 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# pytest>=8.0

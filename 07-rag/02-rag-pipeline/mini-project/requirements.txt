@@ -1,0 +1,5 @@
+# Core implementation and tests use Python 3.12 stdlib only.
+# Optional for production extensions:
+# pytest>=8.0
+# qdrant-client>=1.12
+# sentence-transformers>=3.0
