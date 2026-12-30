@@ -1,0 +1,11 @@
+question,answer
+"What does Gradient Descent do at every step?","Steps in the opposite direction of the gradient: x_{t+1} = x_t - lr * grad f(x_t)."
+"What happens if the learning rate lr > 2/L for an L-smooth function?","The descent lemma fails and updates overshoot the valley, causing oscillation or divergence."
+"What is the optimal fixed step size for an L-smooth function?","1 / L, where L is the Lipschitz constant of the gradient (maximum curvature)."
+"What does condition number kappa = L / mu measure?","How stretched or canyon-like the loss bowl is; high kappa slows vanilla GD proportionally to kappa."
+"How does feature scaling help Gradient Descent?","It makes curvatures across features similar, shrinking the condition number kappa toward 1."
+"What is the intuition behind Momentum?","Like a heavy ball, it accumulates a decaying velocity v_t = beta*v_{t-1} + g_t to smooth zig-zags."
+"What two statistics does Adam track per parameter?","First moment m_t (mean of gradients) and second raw moment v_t (mean of squared gradients)."
+"Why does Adam use bias correction (1 - beta^t)?","Because m_0 and v_0 start at 0, biasing early estimates toward zero."
+"Why can vanilla GD get stuck near a saddle point if initialized on an axis of symmetry?","The gradient along unstable directions can be zero if symmetry isn't broken."
+"How do you verify an analytical gradient implementation?","Compare it against central finite differences: (f(x+eps) - f(x-eps)) / (2*eps)."

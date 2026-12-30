@@ -1,0 +1,11 @@
+question,answer
+"Why can't a single linear neuron solve XOR?","XOR is not linearly separable; no single straight line can separate (0,0),(1,1) from (0,1),(1,0)."
+"What happens if you stack 10 linear layers without an activation function?","Matrix multiplication is associative, so W_10 ... W_1 x collapses to a single linear transformation W_eff x."
+"Why should you NEVER initialize all weights in a hidden layer to zero?","All neurons receive identical gradients and stay symmetric forever, learning the exact same feature."
+"What does the Universal Approximation Theorem say?","A single hidden layer with a non-polynomial activation and enough width can approximate any continuous function on a compact set."
+"When do you use Xavier/Glorot initialization vs He/Kaiming initialization?","Xavier (1/n_in) for tanh/sigmoid; He (2/n_in) for ReLU to compensate for ReLU zeroing half the activations."
+"What is the Dying ReLU problem?","If a large gradient pushes a ReLU neuron's pre-activation negative for all inputs, its gradient becomes 0 forever."
+"Why use BCEWithLogitsLoss in PyTorch instead of Sigmoid + BCELoss?","BCEWithLogitsLoss combines sigmoid and log-loss using the log-sum-exp trick for numerical stability."
+"What is the derivative of tanh(z) in terms of h = tanh(z)?","1 - h^2."
+"What is the derivative of sigmoid(z) in terms of p = sigmoid(z)?","p * (1 - p)."
+"In PyTorch, why do we call opt.zero_grad() before loss.backward()?","PyTorch accumulates gradients into .grad by default across backward passes."

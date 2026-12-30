@@ -1,0 +1,11 @@
+question,answer
+"Why does MSE square errors instead of just summing (y - y_hat)?","Positive and negative errors would cancel out, and squaring penalizes large outliers while staying smooth."
+"What is the closed-form solution for Ridge regression?","w_hat = (X^T X + n * lambda * I)^(-1) X^T y (with intercept unpenalized)."
+"Why should the intercept b NOT be regularized?","Penalizing b shrinks predictions toward 0 instead of the target mean, adding unnecessary bias."
+"Why is (X^T X + n * lambda * I) always invertible when lambda > 0?","v^T (X^T X + n*lambda*I) v = ||Xv||^2 + n*lambda||v||^2 > 0 for all nonzero v (strictly positive definite)."
+"Why does Lasso produce exact zeros while Ridge only shrinks weights?","Lasso's L1 constraint ball is a diamond with sharp corners on coordinate axes where MSE ellipses make first contact."
+"When should you choose Gradient Descent over Normal Equations?","When d is large (d >= 10^4), since normal equations take O(n d^2 + d^3) vs O(B d) per SGD step."
+"Why must StandardScaler be fit ONLY on the training split?","Fitting on the full dataset leaks test-set mean and variance into training."
+"Why does sklearn Ridge(alpha=...) differ from lambda when your loss divides MSE by n?","sklearn minimizes ||Xw - y||^2 + alpha ||w||^2 without 1/n, so alpha = n * lambda."
+"In the NYC Taxi dataset, why is total_amount a data leak when predicting tip_amount?","total_amount already includes tip_amount and is unknown before the rider tips."
+"What happens to GD if one feature is in meters (10^4) and another is in counts (1-5) without scaling?","The loss surface becomes an elongated canyon, causing slow zig-zagging or divergence."

@@ -1,0 +1,24 @@
+# Quest Progress Tracker (XP & Milestones)
+xp: 0
+streak_days: 0
+
+milestones:
+  phase_0_housekeeping:
+    title: "Map Maker"
+    status: done
+    xp: 50
+  pilot_1_optimization:
+    module: 02-mathematics-for-ai/06-optimization
+    title: "Rolling Down the Hill"
+    status: pending
+    xp: 100
+  pilot_2_regression:
+    module: 03-classical-ml/02-regression
+    title: "The Taxi Tip Oracle (A2)"
+    status: pending
+    xp: 100
+  pilot_3_neural_nets:
+    module: 04-deep-learning/01-neural-network-fundamentals
+    title: "Build a Brain From Lego"
+    status: pending
+    xp: 100

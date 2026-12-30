@@ -2,6 +2,22 @@
 
 All notable structural and curriculum changes to the `Practice` AI Engineering workspace are documented here.
 
+## [2.1.0] - 2026-12-30 — Phase 0 Housekeeping & Phase 1 Playful Quest Pilots
+
+### Added
+- `_professor-review/05-playful-lesson-template-and-sample.md`: 10-section Quest lesson blueprint + worked sample.
+- `tools/check_catalog.py`, `tools/run_tests.py`, `tools/progress.py`, `Makefile`, `requirements/core.txt`.
+- `13-learning-management/progress.yaml`, `journal/README.md`, and `source-coverage.md`.
+- **3 Playful Quest Pilots** (with `lesson.md`, Track A `src/scratch.py`, Track B `src/real_tool.py`, `tests/test_quest.py`, `boss-fight/`, `assets/*.png`, and `cards.csv`):
+  - `02-mathematics-for-ai/06-optimization` ("Rolling Down the Hill")
+  - `03-classical-ml/02-regression` ("The Taxi Tip Oracle" · Arcade A2)
+  - `04-deep-learning/01-neural-network-fundamentals` ("Build a Brain From Lego")
+
+### Changed
+- Moved 9 root meta-reports into `_meta/`.
+- Reorganized `newwww/` → `_sources/` (git-ignored) and deduplicated 6 extra `AdventureWorksDW.bak` files.
+- Updated `README.md`, `CATALOG.md`, `00-overview/roadmap.md`, and `.gitignore` to match the real 18-chapter tree.
+
 ## [2.0.0] - 2026-12-29 — Comprehensive Curriculum & Architecture Transformation
 
 ### Added

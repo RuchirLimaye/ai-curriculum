@@ -15,15 +15,15 @@ dist/
 01-foundations/**/lab/
 01-foundations/**/hunt/
 01-foundations/**/access.log
-02-data/**/raw.jsonl
-02-data/**/processed/
-02-data/**/*.db
-02-data/**/*.parquet
-02-data/**/*.jsonl.gz
-02-data/**/chunks.jsonl
-06-apis-backend/**/*.db
-06-apis-backend/**/*.sqlite
-06-apis-backend/**/uploads/
+05-data-engineering/**/raw.jsonl
+05-data-engineering/**/processed/
+05-data-engineering/**/*.db
+05-data-engineering/**/*.parquet
+05-data-engineering/**/*.jsonl.gz
+05-data-engineering/**/chunks.jsonl
+09-apis-backend/**/*.db
+09-apis-backend/**/*.sqlite
+09-apis-backend/**/uploads/
 .env
 .DS_Store
 

@@ -1,12 +1,11 @@
-# 06 - Optimization
+# 06 — Optimization ("Rolling Down the Hill")
 
-> **Prerequisites:** [03-multivariable-calculus](../03-multivariable-calculus/README.md)
+**Start here:** [lesson.md](lesson.md) *(Quest Pilot 1)*
 
-## Assets
-- [notes.md](notes.md)
-- [cheatsheet.md](cheatsheet.md)
-- [worked-examples.md](worked-examples.md)
-- [worksheet.md](worksheet.md)
-- [solutions.md](solutions.md)
-- [resources.md](resources.md)
-- `code/`, `tests/`, `labs/`, `assignments/`, `mini-project/`
+## Quick files
+- [lesson.md](lesson.md) — 10-section Quest lesson (Hook → Toy → Unplugged → Scratch → PyTorch → Break It → Math → Recall)
+- [src/scratch.py](src/scratch.py) — SGD, Momentum, and Adam from scratch
+- [src/real_tool.py](src/real_tool.py) — PyTorch comparison + landscape plotter (`assets/lr_landscapes.png`)
+- [tests/test_quest.py](tests/test_quest.py) — Finite-difference & PyTorch agreement tests
+- [boss-fight/README.md](boss-fight/README.md) — Rosenbrock Valley challenge
+- [cards.csv](cards.csv) — 10 Anki recall cards
