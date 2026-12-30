@@ -38,3 +38,4 @@ _sources/
 # Website generated build directories
 website/docs/
 website/site/
+web/dist/
