@@ -1,0 +1,11 @@
+question,answer
+"Why is TensorRT faster than PyTorch eager execution for vision inference?","TensorRT eliminates Python dispatch overhead, fuses operators (e.g., Conv+BN+ReLU), selects tuned CUDA kernels, and supports FP16/INT8."
+"What is operator fusion in TensorRT?","Combining consecutive layers like Conv2d + BatchNorm + ReLU into a single CUDA kernel, avoiding intermediate GPU HBM memory reads/writes."
+"How much weight memory bandwidth do FP16 and INT8 save compared to FP32?","FP16 (2 B) cuts bandwidth by 2x; INT8 (1 B) cuts bandwidth by 4x compared to FP32 (4 B)."
+"What is the symmetric INT8 quantization formula?","scale = max(|x|) / 127; q = clamp(round(x / scale), -128, 127); x_hat = q * scale."
+"What is the maximum rounding error of symmetric INT8 quantization (without clipping)?","At most scale / 2 per element."
+"Why does INT8 quantization require a representative calibration dataset?","To measure realistic activation dynamic ranges (via entropy or percentile calibration) so outliers or skewed ranges do not wreck accuracy."
+"What happens if you quantize an all-zero tensor without checking max_abs == 0?","Computing scale = max_abs / 127 = 0 causes division by zero and NaN values; guard it by returning scale = 1.0."
+"What is ONNX's role in model deployment?","An open graph interchange format that decouples training frameworks (PyTorch) from inference runtimes (TensorRT, ONNX Runtime)."
+"How do you compute total FPS from batch size B and batch latency L (ms)?","Total FPS = (B * 1000) / L."
+"Why should dynamic batching in real-time video have a strict max batch size and timeout?","An overly large batch increases queuing latency past the real-time frame budget even though total FPS looks high."

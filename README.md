@@ -35,10 +35,10 @@ make progress  # Show current XP, level, and completed lessons
 | [05-data-engineering](05-data-engineering/README.md) | 8 modules (`01`–`08`) + 1 mini-project: SQL/databases, NoSQL/caching, formats/lakehouse, pipelines, document processing, dataset quality, distributed processing, streaming |
 | [06-genai-llm](06-genai-llm/README.md) | 6 modules (`01`–`06`): LLM fundamentals, APIs/prompting, serving, fine-tuning, agents/MCP, LLM evaluation |
 | [07-rag](07-rag/README.md) | 5 modules (`01`–`05`): information retrieval (BM25/ANN), RAG pipeline, vector DBs, RAG evaluation, advanced RAG |
-| [08-computer-vision](08-computer-vision/README.md) | 12 modules (`01`–`12`): image fundamentals, image processing/geometry, DL vision, detection, segmentation/tracking, dataset eng, eval, OCR, VLMs, video analytics, ONNX/TRT, DeepStream |
+| [08-computer-vision](08-computer-vision/README.md) | 12 modules (`01`–`12`) + Busbar Counter capstone (`13`, Arcade A10): image fundamentals, processing, DL vision, detection, segmentation/tracking, dataset eng, eval, OCR, VLMs, video, ONNX/TRT, DeepStream |
 | [09-apis-backend](09-apis-backend/README.md) | 11 modules (`01`–`11`): HTTP/REST, FastAPI, software architecture, async, streaming, auth, DB, jobs, distributed systems, reliability, ingestion capstone |
 | [10-devops-mlops](10-devops-mlops/README.md) | 8 modules (`01`–`08`): Linux ops, Docker, CI/CD/IaC/Cloud, cloud networking/IAM, observability/cost, MLOps/LLMOps, Kubernetes, GPU computing |
-| [11-security-governance](11-security-governance/README.md) | 6 modules (`01`–`06`): AppSec, AuthN/Z, InfraSec, LLM security, data privacy/governance, model supply chain |
+| [11-security-governance](11-security-governance/README.md) | 7 modules (`01`–`07`): AppSec, AuthN/Z, InfraSec, LLM security, data privacy/governance, model supply chain, responsible AI & fairness |
 | [12-projects](12-projects/README.md) | Foundation mini-projects (`00-mini-projects/`) + 11 three-stage portfolio specifications (`P01`–`P11`) |
 | [13-learning-management](13-learning-management/README.md) | Mastery matrix, study schedule, assessment strategy, learning plan, progress tracker, `progress.yaml`, interview prep |
 | [14-reference](14-reference/README.md) | Master glossary, formula reference, commands, architecture patterns, reading list, research papers |

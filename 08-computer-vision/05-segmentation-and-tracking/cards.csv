@@ -1,0 +1,11 @@
+question,answer
+"What is the difference between semantic, instance, and panoptic segmentation?","Semantic assigns a class per pixel; instance separates individual objects of countable classes; panoptic unifies both (stuff + things)."
+"Why does U-Net use skip connections between encoder and decoder?","Encoder captures global semantic context while decoder upsamples; skip connections pass fine spatial boundary details directly to the decoder."
+"What is the formula for the Dice coefficient?","Dice = 2 * |P intersect G| / (|P| + |G|) = 2*TP / (2*TP + FP + FN)."
+"How does Dice relate mathematically to IoU?","Dice = (2 * IoU) / (1 + IoU)."
+"Why is Dice loss preferred over plain Cross-Entropy for small foreground masks?","Plain Cross-Entropy is dominated by background pixels, whereas Dice directly optimizes foreground overlap regardless of background size."
+"What is SAM (Segment Anything Model)?","A promptable foundation segmentation model that predicts object masks from points, bounding boxes, or text prompts."
+"What are the two steps of a Kalman Filter?","Predict (advance state x and covariance P via motion model F and process noise Q) and Update (blend prediction with measurement z using Kalman gain K)."
+"In a 1D constant-velocity Kalman filter, what is the state transition matrix F?","[[1, dt], [0, 1]], predicting new position p + v*dt and constant velocity v."
+"How does ByteTrack recover occluded objects that standard trackers drop?","Stage 1 matches high-confidence detections to tracks; Stage 2 matches remaining unmatched tracks to low-confidence detections (e.g. 0.1-0.6)."
+"What does DeepSORT add on top of SORT's Kalman + IoU association?","A ReID appearance embedding cosine-distance term in the Hungarian assignment cost matrix to reduce ID switches."

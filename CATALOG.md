@@ -12,10 +12,10 @@ A single-file index of `/home/ruchir/Desktop/Practice` across all 21 chapters (`
 | 05 | [05-data-engineering](05-data-engineering/README.md) | 8 (`01`–`08`) + MP | SQL/DB Internals, NoSQL/Caching, Formats/Lakehouse, Pipelines, Document Processing, Dataset Quality, Distributed Processing, Streaming |
 | 06 | [06-genai-llm](06-genai-llm/README.md) | 6 (`01`–`06`) | LLM Fundamentals, APIs & Prompting, Serving, Fine-Tuning, Agents & MCP, LLM Evaluation |
 | 07 | [07-rag](07-rag/README.md) | 5 (`01`–`05`) | Information Retrieval (BM25/ANN), RAG Pipeline, Vector DBs, RAG Evaluation, Advanced RAG |
-| 08 | [08-computer-vision](08-computer-vision/README.md) | 12 (`01`–`12`) | Image Fundamentals, Processing & Camera Geometry, DL Vision, Detection, Segmentation & Tracking, Dataset Eng, Eval, OCR, VLMs, Video, TensorRT, DeepStream |
+| 08 | [08-computer-vision](08-computer-vision/README.md) | 13 (`01`–`13`, incl. A10) | Image Fundamentals, Processing, DL Vision, Detection, Segmentation & Tracking, Dataset Eng, Eval, OCR, VLMs, Video, TensorRT, DeepStream, Busbar Capstone |
 | 09 | [09-apis-backend](09-apis-backend/README.md) | 11 (`01`–`11`) | HTTP/REST, FastAPI, Clean/Hexagonal Arch, Async, Streaming, Auth, DB, Jobs, Distributed Systems, Reliability, Capstone |
 | 10 | [10-devops-mlops](10-devops-mlops/README.md) | 8 (`01`–`08`) | Linux Ops, Docker, CI/CD/IaC/Cloud, Cloud Net/IAM, Observability/Cost, MLOps/LLMOps, Kubernetes, GPU Computing |
-| 11 | [11-security-governance](11-security-governance/README.md) | 6 (`01`–`06`) | AppSec, AuthN/Z, InfraSec, LLM Security, Data Privacy/Governance, Model Supply Chain |
+| 11 | [11-security-governance](11-security-governance/README.md) | 7 (`01`–`07`) | AppSec, AuthN/Z, InfraSec, LLM Security, Data Privacy/Governance, Model Supply Chain, Responsible AI & Fairness |
 | 12 | [12-projects](12-projects/README.md) | 12 (`00` + `P01`–`P11`) | Mini-projects + 11 three-stage portfolio specs |
 | 13 | [13-learning-management](13-learning-management/README.md) | 13 guides | Mastery Matrix, Study Schedule, Assessment Strategy, Learning Plan, Tracker, `progress.yaml`, Interview Prep |
 | 14 | [14-reference](14-reference/README.md) | 6 guides | Master Glossary, Formulas, Commands, Architecture Patterns, Reading List, Research Papers |

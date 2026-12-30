@@ -1,0 +1,11 @@
+question,answer
+"How does CLIP learn aligned image and text embeddings?","Via contrastive InfoNCE Softmax loss over batches of image-text pairs, pulling matching pairs together and pushing non-matching pairs apart."
+"How does SigLIP differ from CLIP's training loss?","SigLIP replaces batch-wide Softmax cross-entropy with pairwise Sigmoid binary cross-entropy, avoiding global all-gather and scaling better to large batches."
+"How many visual tokens does a ViT produce for an H x W image with patch size P?","N = (H / P) * (W / P) tokens (e.g., 336x336 with P=14 yields 24*24 = 576 tokens)."
+"What is dynamic high-resolution tiling in generative VLMs?","Splitting a large image into multiple P-compatible tiles plus a global thumbnail so fine text/details remain legible."
+"What is the compute risk of unbudgeted high-resolution tiling in VLMs?","Each extra tile adds hundreds of visual tokens, quadratically increasing LLM prefill TTFT and expanding KV-cache memory."
+"What is ColPali and how does it retrieve document pages?","A VLM document retriever that keeps per-patch embeddings per page and scores queries via Late Interaction (MaxSim) without brittle OCR."
+"What is the ColPali MaxSim scoring formula?","Sum over query tokens q_i of max_{d_j in page patches} (q_i dot d_j)."
+"Why does a generative VLM need a vision-to-language projector?","To map ViT patch embeddings from the vision encoder's dimension into the LLM's token embedding space."
+"How do you improve zero-shot classification accuracy in CLIP?","Use descriptive domain-specific prompt templates (e.g., 'an industrial photo of a ...') or prompt ensembling instead of bare class names."
+"What is visual grounding in VLMs?","Localizing objects or text regions referred to by natural language expressions via predicted bounding boxes or coordinates."

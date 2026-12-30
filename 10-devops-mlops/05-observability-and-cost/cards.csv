@@ -1,0 +1,11 @@
+question,answer
+"How do ML pipeline failures differ from traditional software failures?","Traditional software crashes or throws 5xx errors; ML systems often return 200 OK while silently degrading due to data or concept drift."
+"What is the difference between Data Drift and Concept Drift?","Data drift is a shift in the input distribution P(X); concept drift is a shift in the relationship between inputs and targets P(y|X)."
+"What are the standard PSI thresholds for distribution drift?","PSI < 0.10 indicates no significant shift, 0.10 to 0.25 indicates moderate shift, and >= 0.25 indicates major shift requiring investigation or retraining."
+"What does the two-sample Kolmogorov-Smirnov (KS) statistic measure?","The maximum absolute difference between the empirical CDFs of baseline and production samples: D = sup_x |F_1(x) - F_2(x)|."
+"Why is mean latency misleading compared to p95 and p99?","A small fraction of very slow requests (tail latency) barely affects the mean but degrades p95/p99 and user experience."
+"What is a latency budget in a real-time ML system?","Splitting the end-to-end SLA (e.g. 100 ms) across stages—network, feature fetch, model inference, and post-processing—so no single stage breaks the SLA."
+"What is the difference between feature-level drift and prediction drift?","Feature-level drift tracks shifts in individual input columns; prediction drift tracks shifts in the model's output distribution before ground-truth labels arrive."
+"What does the RED monitoring method stand for?","Rate (requests/sec), Errors (5xx/429 rate), and Duration (p50/p95/p99 latency)."
+"Why must LLM observability log prompt_version and token counts per trace?","Behavior and cost depend on the full bundle; logging prompt_version, model_id, and input/output tokens enables reproducibility and FinOps cost attribution."
+"How does shadow deployment reduce production risk?","It mirrors live traffic to a candidate model silently without serving its predictions to users, letting teams compare latency and outputs safely."

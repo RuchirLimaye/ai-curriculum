@@ -1,0 +1,11 @@
+question,answer
+"What is the per-frame latency budget for a single 30 FPS video stream?","1000 ms / 30 = 33.33 ms per frame."
+"What is the average per-frame budget for 8 concurrent 30 FPS streams on one GPU?","1000 ms / (8 * 30) = 4.17 ms per frame (240 FPS total throughput required)."
+"Why are unbounded queues dangerous in live video analytics?","When inference is slower than camera FPS, the queue grows indefinitely, causing multi-second latency lag and eventual OOM crashes."
+"What is a bounded ring buffer (drop-oldest) backpressure policy?","A fixed-size queue (e.g. maxlen=1..4) that discards the oldest unread frame when full so inference always runs on the freshest frame."
+"What is temporal hysteresis (k-of-n debouncing) in video analytics?","Requiring k positive detections within n recent frames (e.g., 3-of-5) before raising an alert, eliminating single-frame false alarms."
+"How does frame sampling / motion gating save GPU compute?","Running heavy detectors only every k-th frame or only when motion/pixel-diff exceeds a threshold skips redundant inference on static scenes."
+"What is the difference between latency and throughput in video pipelines?","Latency is end-to-end time for one frame (ms); throughput is total frames processed per second (FPS) across all streams."
+"Why can batching improve total FPS while hurting per-stream latency?","Batching amortizes kernel launch and weight-read overhead (higher FPS), but waiting to fill a batch adds queuing delay per frame."
+"What causes RTSP stream drift or stalls in multi-camera analytics?","Network packet loss, variable camera frame rates, or blocking synchronous decode calls on the main inference thread."
+"Why should decode, inference, and alerting/encoding run on separate stages or threads?","Decoupling prevents slow disk/network I/O or alert webhooks from stalling GPU inference."

@@ -1,0 +1,11 @@
+question,answer
+"Why is classification accuracy unsuitable for object detection?","Images can contain 0 or many objects and require both class correctness and spatial localization (IoU), so precision-recall over matched boxes is used."
+"How are predicted boxes matched to ground-truth boxes when computing AP?","Predictions are sorted by confidence descending and greedily matched 1-to-1 to the highest-IoU unmatched ground-truth box of the same class."
+"What happens if two predicted boxes overlap the same ground-truth box above the IoU threshold?","The higher-scoring box is counted as a True Positive (TP) and the duplicate box is counted as a False Positive (FP)."
+"What is the difference between AP@0.5 and mAP@0.5:0.95?","AP@0.5 evaluates detection at IoU >= 0.50 only; mAP@0.5:0.95 averages AP across 10 IoU thresholds from 0.50 to 0.95 (step 0.05), rewarding tight boxes."
+"How is precision interpolated when computing area under the PR curve?","Each recall level takes the maximum precision at any recall >= r (monotonic right-to-left envelope) before integrating."
+"What is mIoU in semantic segmentation?","Mean Intersection over Union averaged across classes: TP_c / (TP_c + FP_c + FN_c)."
+"What does MOTA measure in multi-object tracking?","Multiple Object Tracking Accuracy: 1 - (FN + FP + IDSW) / GT, combining detection errors and ID switches."
+"Why are IDF1 and HOTA used alongside MOTA?","MOTA weights detection errors heavily; IDF1 and HOTA better measure how consistently a tracker preserves the same object identity over time."
+"Why can aggregate mAP hide production failures?","A high macro mAP across common classes can mask 0% recall on a rare safety-critical class or on small objects."
+"How do you diagnose whether a detector fails due to localization vs. classification vs. missed objects?","Inspect per-class/per-size AP, compare AP@0.5 vs. AP@0.75, and plot a detection confusion matrix including background FP/FN."

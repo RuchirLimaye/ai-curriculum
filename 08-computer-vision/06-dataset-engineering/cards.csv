@@ -1,0 +1,11 @@
+question,answer
+"What is group leakage in vision datasets?","Splitting correlated samples (e.g., adjacent video frames or same inspection batch) across train and val, inflating validation metrics."
+"What is the group-aware splitting invariant?","groups(train) intersect groups(val) = empty set (split by video_id, site_id, or session rather than frame_id)."
+"What is hard-negative mining?","Collecting frames where the model makes high-confidence false positives, labeling them correctly, and retraining to reduce false alarms."
+"What is SAHI (Slicing Aided Hyper Inference) / small-object tiling?","Slicing high-resolution images into overlapping tiles (e.g., 640x640) for training and inference so small objects retain pixel resolution."
+"How does MixUp augmentation work?","It forms convex combinations of two images and their labels: x_tilde = lambda*x1 + (1-lambda)*x2, y_tilde = lambda*y1 + (1-lambda)*y2."
+"How does Mosaic augmentation help object detectors?","It stitches 4 training images into one frame, forcing the detector to recognize objects at smaller scales and varied contexts."
+"When can horizontal flip augmentation corrupt labels?","When class semantics depend on orientation, such as left/right turn arrows, asymmetrical defects, or OCR text."
+"When can aggressive color/hue jitter hurt a vision model?","When color is a primary class signal, such as traffic lights, ripeness grading, or color-coded wiring."
+"What is dataset bias (background shortcut learning)?","When a model learns spurious background correlations (e.g., snow = husky) instead of object features, failing under domain shift."
+"Why should annotation QA audit both missed labels and box tightness?","Unlabeled true objects teach the detector to suppress real targets as background, while loose boxes degrade mAP@0.5:0.95."

@@ -1,0 +1,11 @@
+question,answer
+"Why is ML = Code + Data + Weights instead of just Code?","Model behavior depends on training data, preprocessing, hyperparameters, and weights; versioning only code cannot reproduce a model."
+"What is training-serving skew?","When features computed during offline training differ from features computed during online serving due to duplicated or inconsistent pipelines."
+"How does a Feature Store prevent training-serving skew?","It centralizes feature definitions and serves consistent values from an offline store for training and a low-latency online store for inference."
+"What is the difference between Shadow Deployment and Canary Deployment?","Shadow mirrors live requests to the new model without returning its outputs to users; Canary routes a small percentage of live user traffic to the new model."
+"When should a Canary rollout trigger an automatic rollback?","When error rate, p95/p99 latency, or online quality metrics breach predefined SLO thresholds compared to the baseline."
+"What does a Model Registry store?","Model artifacts, version numbers, code/data lineage, evaluation metrics, and lifecycle stages (Staging, Production, Archived)."
+"Why do multi-stage ML systems use Candidate Generation before Ranking?","Scoring millions of items with a heavy ranker violates latency budgets; a fast cheap retriever narrows candidates to hundreds before ranking."
+"What must be versioned together in an LLMOps bundle?","model_id/adapter, prompt_version, temperature/max_tokens, chunker_version, embedding_model, index_alias, and eval_set_version."
+"What is the MLOps data flywheel?","Capturing production failures and edge cases, curating them into golden eval sets, and retraining/evaluating before the next release."
+"What is the difference between Batch, Real-Time, and Streaming inference?","Batch scores scheduled datasets cheaply; Real-Time serves low-latency synchronous APIs; Streaming scores continuous event streams like Kafka."

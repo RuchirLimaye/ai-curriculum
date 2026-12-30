@@ -10,6 +10,7 @@ All notable structural and curriculum changes to the `Practice` AI Engineering w
 - **Phase 4 (`04-deep-learning/`):** Upgraded all 9 remaining modules (`02`–`10`) including micrograd backprop, CNNs (Arcade A4), attention heatmaps, Tiny GPT (Arcade A5), DDP/ZeRO, and INT8 quantization.
 - **Phase 5:** New chapters `18-nlp/` (6 lessons + A9), `19-generative-models/` (5 lessons + A6), and upgraded `17-specializations/01-reinforcement-learning/` (6 lessons + A7).
 - **Phases 6–7:** `00-overview/00-start-here-ai-for-everyone/`, `06-genai-llm/00` & `07-alignment-and-rlhf/` + enriched `01/04/06`, `08-computer-vision/13-capstone-busbar-counter/` (Arcade A10) + enriched `01/02/04`, and `20-ai-strategy-and-system-design/` (7 lessons).
+- **Remaining Enrichments:** Enriched `10-devops-mlops/05` & `06`, all remaining `08-computer-vision` modules (`03`, `05`–`07`, `09`–`12`), added `11-security-governance/07-responsible-ai-and-fairness/`, converted 69 course PDFs in `_sources/_converted/courses/`, and generated 65 interactive `lab.ipynb` notebooks.
 - **Side-Quests & Arcade:** `01-foundations/04-python-programming/dojo/` (7 belts), `01-foundations/07-c-for-ai-engineers/`, `05-data-engineering/09-sql-server-mastery/` (Arcade A8), and `12-projects/arcade/`.
 
 ## [2.1.0] - 2026-12-30 — Phase 0 Housekeeping & Phase 1 Playful Quest Pilots

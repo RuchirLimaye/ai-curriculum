@@ -12,7 +12,7 @@ Tracks how every item in `_sources/` maps into the Quest curriculum (from [04-ne
 | `own-notes/learnings/05_Generative_AI.docx` | Own notes | `19-generative-models/` (5 lessons) | integrated |
 | `own-notes/learnings/06_LLM_And_Transformers.docx` + `LLM Models.docx` | Own notes + 27 imgs | `04-deep-learning/06, 07`, `06-genai-llm/01` | integrated |
 | `own-notes/learnings/07_Reinforcement_Learning.docx` | Own notes | `17-specializations/01-reinforcement-learning/` (6 lessons) | integrated |
-| `own-notes/learnings/08_MLOps_and_Deployment.docx` | Own notes | `10-devops-mlops/05, 06` | ready |
+| `own-notes/learnings/08_MLOps_and_Deployment.docx` | Own notes | `10-devops-mlops/05, 06` | integrated |
 | `own-notes/learnings/09_Maths_and_Stats.docx` | Own notes | `02-mathematics-for-ai/01-08` | integrated |
 | `own-notes/learnings/10_AI_System_Design.docx` + `Index.txt` §12–15 | Own notes | `20-ai-strategy-and-system-design/` (7 lessons) | integrated |
 | `own-notes/genai-with-llms-notes.docx` | Own notes | `06-genai-llm/01, 04, 06, 07` | integrated |

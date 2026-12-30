@@ -1,0 +1,11 @@
+question,answer
+"What is NVMM memory in NVIDIA DeepStream?","NVIDIA Memory Management: zero-copy GPU buffer memory shared across decode, muxing, inference, tracking, and OSD without CPU copies."
+"How much bandwidth does a single uncompressed 1080p RGB 30 FPS stream require?","1920 * 1080 * 3 bytes * 30 FPS = ~186.6 MB/s (6.22 MB per frame)."
+"What is the standard DeepStream element order for multi-stream inference?","uridecodebin (NVDEC) -> nvstreammux -> nvinfer (TensorRT) -> nvtracker -> nvdsosd."
+"What does nvstreammux do in a DeepStream pipeline?","It batches frames from multiple decoded video streams into a single NCHW NVMM batch tensor for nvinfer."
+"Why is batched-push-timeout critical on nvstreammux?","It bounds how long nvstreammux waits for slow or disconnected cameras before pushing a partial batch, preventing healthy streams from stalling."
+"What happens if you insert a CPU videoconvert element inside a DeepStream GPU pipeline?","It forces GPU-to-CPU-to-GPU memory copies every frame, spiking CPU load and collapsing multi-stream FPS."
+"What is the difference between IOU and NvDCF trackers in DeepStream nvtracker?","IOU tracker matches boxes purely by spatial overlap (fast, fragile on occlusion); NvDCF uses visual correlation filters for better occlusion handling."
+"What do nvpmodel and jetson_clocks do on NVIDIA Jetson devices?","nvpmodel selects the power/core budget mode (e.g., 15W/MAXN) and jetson_clocks locks CPU/GPU/EMC frequencies to maximum for consistent latency."
+"What causes latency to degrade after 10-15 minutes of sustained Jetson inference?","Thermal throttling: sustained 100% GPU load heats the SoC until hardware lowers clock speeds, visible via tegrastats."
+"How should an edge DeepStream app handle an RTSP camera disconnect?","Detect EOS/watchdog timeout on the source bin and reconnect asynchronously with exponential backoff without tearing down healthy streams."

@@ -1,0 +1,11 @@
+question,answer
+"Why doesn't dropping a protected attribute (e.g. gender) guarantee fairness?","Correlated proxy features such as zip code, school, or occupation allow the model to reconstruct and amplify historical bias."
+"What does Demographic Parity require?","Equal positive prediction rates across sensitive groups: P(y_hat = 1 | A = 0) = P(y_hat = 1 | A = 1)."
+"What does Equalized Odds require?","Equal True Positive Rates (TPR) and equal False Positive Rates (FPR) across all sensitive groups."
+"How can a model have 0 Demographic Parity Difference yet fail Equalized Odds?","Both groups can have the same overall selection rate while one group receives accurate positive predictions and the other suffers high false negatives and false positives."
+"What is the Fast Gradient Sign Method (FGSM)?","A single-step white-box adversarial attack: x_adv = x + eps * sign(grad_x L(theta, x, y)), bounded by an l_infinity budget eps."
+"What are the three common sources of dataset bias?","Sampling bias (non-representative sample), historical bias (past human discrimination), and measurement bias (noisy or skewed labels/sensors)."
+"What is a Model Card?","A standardized governance document detailing a model's intended use, training/eval data, subgroup fairness metrics, limitations, and ethical risks."
+"Why is global accuracy insufficient for auditing fairness?","Majority-group performance can mask severe error rates (low TPR or high FPR) on minority subgroups."
+"What is the difference between white-box and black-box adversarial attacks?","White-box attacks use model gradients and weights (e.g. FGSM); black-box attacks only query inputs and observe outputs."
+"How does adversarial training improve robustness?","By generating adversarial examples (e.g. FGSM/PGD) during training and optimizing the model to classify them correctly."

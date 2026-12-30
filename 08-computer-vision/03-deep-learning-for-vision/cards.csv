@@ -1,0 +1,11 @@
+question,answer
+"Why do two stacked 3x3 convolutions beat one 5x5 convolution?","They achieve the same 5x5 receptive field with fewer parameters (18 vs 25 per channel) and two non-linearities instead of one."
+"What problem do ResNet skip connections (y = F(x) + x) solve?","Vanishing gradients and network degradation in deep CNNs by providing a direct identity gradient highway."
+"What is the receptive field recurrence formula?","r_l = r_{l-1} + (k_l - 1) * prod_{i=1}^{l-1} s_i, where k_l is kernel size and s_i is stride."
+"What is the difference between theoretical and effective receptive field?","Theoretical RF is the full input region connected to a neuron, while effective RF decays roughly like a Gaussian so center pixels dominate."
+"How does a Feature Pyramid Network (FPN) improve multi-scale detection?","It combines semantically rich coarse deep maps (top-down upsampling) with high-resolution shallow maps via 1x1 lateral connections."
+"What three dimensions does EfficientNet compound scaling balance together?","Network depth, channel width, and input image resolution."
+"How does a Vision Transformer (ViT) convert an image into tokens?","It splits the image into P x P patches, flattens and linearly projects each patch to dimension D, and adds positional embeddings."
+"How do CNNs and ViTs compare on inductive bias and data efficiency?","CNNs have strong locality/translation-equivariance bias (more data-efficient on small datasets); ViTs have weak inductive bias and global self-attention from layer 1."
+"When should you freeze a pretrained backbone vs. fine-tune it?","Freeze the backbone (feature extraction) on small datasets; fine-tune deeper layers with differential learning rates on large datasets or strong domain shifts."
+"What weight initialization is standard for ReLU CNNs?","He (Kaiming) initialization, which scales variance by 2 / fan_in to preserve activation variance through ReLU."

@@ -3,6 +3,7 @@
 > **Prerequisites:** [05-segmentation-and-tracking](../05-segmentation-and-tracking/README.md)
 
 ## Assets
+- [lesson.md](lesson.md)
 - [notes.md](notes.md)
 - [cheatsheet.md](cheatsheet.md)
 - [worked-examples.md](worked-examples.md)
