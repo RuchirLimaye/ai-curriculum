@@ -34,3 +34,7 @@ dist/
 newwww/
 _sources/
 *.bak
+
+# Website generated build directories
+website/docs/
+website/site/
