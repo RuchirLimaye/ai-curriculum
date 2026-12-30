@@ -1,0 +1,11 @@
+question,answer
+"What does the dot product a . b measure geometrically?","Alignment between vectors: positive for same direction, 0 for orthogonal, negative for opposite."
+"Where do dot products appear in modern AI?","Linear layers (w^T x + b), cosine similarity for embeddings, and attention scores QK^T in Transformers."
+"What is a matrix geometrically?","A linear transformation that rotates, scales, shears, or reflects space."
+"What is the defining equation of an eigenvector v and eigenvalue lambda?","A v = lambda v: direction v is only scaled (not rotated) by matrix A."
+"How do you find eigenvalues of a square matrix A?","Solve the characteristic equation det(A - lambda I) = 0."
+"What are the 3 geometric steps of SVD (A = U Sigma V^T)?","Rotate/reflect input (V^T), stretch along coordinate axes (Sigma), then rotate/reflect again (U)."
+"How does PCA relate to eigenvectors and SVD?","Principal components are the eigenvectors of the covariance matrix X^T X / (n-1), and right singular vectors of centered X."
+"Why is low-rank SVD useful for noise reduction?","Signal concentrates in the largest singular values while random noise spreads thinly across small singular values."
+"What happens if you forget to center data before running PCA?","The first component points toward the data mean instead of the direction of maximum variance."
+"What is the Moore-Penrose pseudoinverse via SVD?","A^+ = V Sigma^+ U^T, which solves ill-posed or non-square linear systems in a least-squares sense."

@@ -1,0 +1,8 @@
+question,answer
+"What is the main difference between ROUGE and BLEU?","ROUGE is recall-oriented (common for summarization); BLEU is precision-oriented with a brevity penalty (common for translation)."
+"What does ROUGE-L measure?","Longest Common Subsequence (LCS) overlap between prediction and reference, capturing sequence order."
+"Why does BLEU use clipped n-gram precision and a brevity penalty?","Clipping prevents repeating a single common word to inflate precision; brevity penalty prevents ultra-short outputs from getting 100% precision."
+"What is Cohen's kappa?","Chance-corrected inter-rater agreement: kappa = (p_o - p_e) / (1 - p_e)."
+"What is position bias in LLM-as-a-Judge?","An LLM judge systematically favoring whichever candidate appears first (or second) in the prompt."
+"How do you debias a pairwise LLM judge?","Evaluate both (A, B) and (B, A) orderings; only declare a winner if the preference is consistent across both swaps, else tie."
+"Why aren't ROUGE and BLEU sufficient for evaluating modern LLMs?","They only measure surface n-gram overlap, missing semantic equivalence (paraphrases), reasoning correctness, and hallucinations."

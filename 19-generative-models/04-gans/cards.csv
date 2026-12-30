@@ -1,0 +1,11 @@
+question,answer
+"What are the two networks in a GAN and their roles?","Generator G maps noise z to fake data; Discriminator D classifies real data vs fake data."
+"What is the optimal Discriminator D*(x) for a fixed Generator G?","D*(x) = P_data(x) / (P_data(x) + P_G(x))."
+"At the GAN Nash equilibrium (P_G = P_data), what does D*(x) output?","0.5 everywhere (maximum uncertainty)."
+"Maximizing V(D, G) with respect to D turns the Generator objective into minimizing what divergence?","Jensen-Shannon Divergence: V(D*, G) = -log 4 + 2 * JSD(P_data || P_G)."
+"What is Mode Collapse in GANs?","When the Generator produces only a few repetitive outputs that fool the Discriminator instead of covering the full data diversity."
+"Why do we use the non-saturating loss -log D(G(z)) instead of log(1 - D(G(z)))?","When D(G(z)) ~ 0 early in training, log(1 - D(G(z))) has near-zero gradient, whereas -log D(G(z)) gives a strong gradient."
+"Why does WGAN replace JSD with Wasserstein-1 (Earth Mover's) distance?","When P_data and P_G have disjoint supports, JSD saturates to log 2 with zero gradient, while Wasserstein distance remains smooth."
+"What is a DCGAN?","Deep Convolutional GAN: uses strided convolutions in D, transposed convolutions in G, BatchNorm, and LeakyReLU."
+"Is a GAN an explicit or implicit generative model?","Implicit: it can sample x = G(z) directly but cannot evaluate exact likelihood P(x)."
+"Why are GANs harder to train than VAEs?","They solve a non-convex minimax game rather than a single minimization objective, leading to oscillations and instability."

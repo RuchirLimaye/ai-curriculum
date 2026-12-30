@@ -1,0 +1,11 @@
+question,answer
+"Why does BLEU clip n-gram counts against the reference?","To stop degenerate outputs like 'the the the the' from scoring 100% precision."
+"What is the Brevity Penalty (BP) in BLEU?","A multiplicative penalty exp(1 - r/c) when candidate length c is shorter than reference length r."
+"What is the main difference between BLEU and ROUGE?","BLEU is precision-oriented (popular in translation); ROUGE is recall-oriented (popular in summarization)."
+"What does Perplexity measure for a language model?","The exponential of average negative log-likelihood: exp(-1/T sum log P(x_t | x_<t)), i.e. effective branching factor."
+"What does a Perplexity of 1.0 mean?","The model predicted every token in the sequence with 100% probability (zero surprise)."
+"Why does geometric-mean BLEU drop to 0 if any n-gram order has 0 matches?","Because multiplying by 0 (or taking log(0)) collapses the geometric mean unless smoothing is applied."
+"What is ROUGE-L based on?","Longest Common Subsequence (LCS), capturing in-order word overlap without requiring contiguous n-grams."
+"Why can BLEU and ROUGE fail on valid paraphrases?","They measure surface n-gram overlap, so synonyms like 'big' vs 'large' get zero credit."
+"What is an embedding-based alternative to BLEU/ROUGE?","BERTScore, which matches candidate and reference tokens using contextual embedding cosine similarity."
+"Lower perplexity is better or worse?","Lower perplexity is better (the model assigns higher probability to held-out text)."

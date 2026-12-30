@@ -1,0 +1,11 @@
+question,answer
+"What is the nesting relationship between AI, ML, DL, and Generative AI?","AI > ML > DL > Generative AI (each is a specialized subset of the previous)."
+"What is the difference between Symbolic AI and Statistical AI?","Symbolic AI uses explicit human-written rules/logic; Statistical AI learns probabilistic patterns from data and handles noise."
+"What is 'The A -> B Game' in supervised learning?","Framing a task as mapping a clear input A to an actionable output B using labeled (A, B) pairs."
+"What is the 1-Second Rule for spotting AI automation candidates?","Tasks a human can do in roughly 1 second of thought (like classifying an image or transcribing audio) are strong supervised learning candidates."
+"What do the 4 letters of PACE stand for?","Plan, Analyze, Construct, Execute."
+"What is data leakage?","Using information during training that would not be available at inference time, causing inflated offline metrics and production failure."
+"What is the difference between covariate shift and concept drift?","Covariate shift means input distribution P(X) changes; concept drift means the relationship P(y|X) changes."
+"Why must the test set remain untouched until final evaluation?","Tuning hyperparameters or decisions on the test set leaks test information and ruins the unbiased generalization estimate."
+"What is self-supervised learning?","Deriving supervisory labels directly from unlabeled data (e.g., predicting the next or masked token in text)."
+"What is the difference between Narrow AI and AGI?","Narrow AI optimizes for specific tasks; AGI refers to hypothetical general-purpose intelligence across arbitrary domains."

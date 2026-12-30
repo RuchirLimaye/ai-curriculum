@@ -1,0 +1,11 @@
+question,answer
+"Why does naive exp(1000) / sum(exp([1000, 999])) return NaN?","exp(1000) overflows float64 (limit ~709.8) to inf, and inf / inf = NaN."
+"How does the max-shift trick make softmax and log-sum-exp overflow-safe?","Subtract m = max(x) first: softmax(x - m) = softmax(x) mathematically, and all exponents are <= 0."
+"What is catastrophic cancellation?","Subtracting two nearly equal large floating-point numbers wipes out leading significant digits, leaving mostly rounding noise."
+"Why does (1e16 + 1.0) - 1e16 equal 0.0 in float64?","float64 only has ~15-17 decimal digits of precision (machine epsilon ~2.22e-16), so +1.0 is rounded away when added to 1e16."
+"What does Kahan summation do?","Tracks a running compensation variable c for lost low-order bits, reducing summation error from O(n * eps) to O(eps)."
+"What is the 2-norm condition number kappa(A)?","sigma_max(A) / sigma_min(A): measures how much relative input/rounding error can be amplified when solving Ax = b."
+"What happens when you solve Ax = b with an ill-conditioned matrix (kappa > 10^12)?","Tiny floating-point or measurement perturbations in b get magnified by kappa, ruining the solution x."
+"Why should you compute log_softmax directly instead of np.log(softmax(x))?","softmax(x) can underflow to 0.0 for small logits, causing np.log(0.0) = -inf; subtracting log_sum_exp avoids this."
+"How does Tikhonov/Ridge regularization (A^T A + reg*I) help ill-conditioned systems?","It shifts all singular values squared up by reg, bounding the condition number and preventing division by near-zero."
+"What is float64 machine epsilon?","Roughly 2.22e-16: the smallest positive number eps such that 1.0 + eps != 1.0."

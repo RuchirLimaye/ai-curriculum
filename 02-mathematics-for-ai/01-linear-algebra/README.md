@@ -1,14 +1,15 @@
-# 01 - Linear Algebra for AI
+# 01 — Linear Algebra ("The Space Benders")
 
-> **Prerequisites:** [01-foundations/04-python-programming](../../01-foundations/04-python-programming/notes.md)
+**Start here:** [lesson.md](lesson.md)
 
-## Assets
-- [notes.md](notes.md) — Formal theory, derivations, and engineering applications
-- [cheatsheet.md](cheatsheet.md) — Quick reference formulas & patterns
-- [worked-examples.md](worked-examples.md) — Step-by-step numerical examples
-- [worksheet.md](worksheet.md) — Conceptual, mathematical, and coding exercises
-- [solutions.md](solutions.md) — Complete worked solutions
-- [resources.md](resources.md) — Textbooks and authoritative references
-- `code/` — Pure-Python `fundamentals.py`, `implementation.py`, `experiments.py`
-- `tests/` — Unit tests (`python3 -m unittest discover -s tests`)
-- `labs/`, `assignments/`, `mini-project/`
+## Quick files
+- [lesson.md](lesson.md) — 10-section Quest lesson (Hook → Toy → Unplugged → Scratch → sklearn → Break It → Math → Recall)
+- [src/scratch.py](src/scratch.py) — Cosine similarity, Power Iteration, and PCA from scratch
+- [src/real_tool.py](src/real_tool.py) — `scikit-learn` PCA comparison + transform/PCA plotter (`assets/svd_transform_and_pca.png`)
+- [tests/test_quest.py](tests/test_quest.py) — Eigen-equation & `scikit-learn` agreement tests
+- [boss-fight/README.md](boss-fight/README.md) — Eigen-Compressor SVD challenge
+- [cards.csv](cards.csv) — 10 Anki recall cards
+
+## Legacy Reference Assets
+- [notes.md](notes.md), [cheatsheet.md](cheatsheet.md), [worked-examples.md](worked-examples.md), [worksheet.md](worksheet.md), [solutions.md](solutions.md), [resources.md](resources.md)
+- `code/`, `labs/`, `assignments/`, `mini-project/`

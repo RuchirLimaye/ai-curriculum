@@ -1,12 +1,11 @@
-# 01 - Reinforcement Learning (Optional Specialization)
+# 01 — Reinforcement Learning
 
-> **Prerequisites:** [02-mathematics-for-ai/04-probability-theory](../../02-mathematics-for-ai/04-probability-theory/README.md), [04-deep-learning/03-optimization-and-training](../../04-deep-learning/03-optimization-and-training/README.md)
+> **Quest Chapter:** 6 Quests · **Track A (From Scratch) + Track B (Real Tools)** · **Sources:** `Learnings/07_Reinforcement_Learning`
 
-## Assets
-- [notes.md](notes.md)
-- [cheatsheet.md](cheatsheet.md)
-- [worked-examples.md](worked-examples.md)
-- [worksheet.md](worksheet.md)
-- [solutions.md](solutions.md)
-- [resources.md](resources.md)
-- `code/`, `labs/`, `assignments/`, `tests/`
+## Quests
+1. [01-bandits](01-bandits/lesson.md) — *Explore or Exploit?*: Multi-armed bandits, ε-greedy & UCB1
+2. [02-mdps-and-gridworld](02-mdps-and-gridworld/lesson.md) — *The Agent's World*: MDPs, transitions, rewards & discounted return
+3. [03-bellman-and-dp](03-bellman-and-dp/lesson.md) — *Bellman's Shortcut*: Bellman equations, Value Iteration & Policy Iteration
+4. [04-q-learning-and-sarsa](04-q-learning-and-sarsa/lesson.md) — *Learning Without a Map*: TD learning, Q-learning vs. SARSA
+5. [05-dqn](05-dqn/lesson.md) — *Neural Q-Tables*: DQN with replay buffer + target network (**Arcade A7** CartPole/Grid agent)
+6. [06-policy-gradients-ppo-rlhf](06-policy-gradients-ppo-rlhf/lesson.md) — *Learning Policies Directly*: REINFORCE, baselines, PPO & RLHF intuition

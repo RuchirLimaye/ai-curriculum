@@ -1,0 +1,11 @@
+question,answer
+"Why is test-set Permutation Importance preferred over tree Gini importance?","Gini importance is biased toward high-cardinality features and measured on training data; permutation importance measures real test-score drop."
+"Why must Permutation Importance be computed on held-out test/val data rather than training data?","An overfit model relies on memorized noise features on the training set, making them look falsely important."
+"What happens to Permutation Importance when two features are strongly correlated?","Shuffling one leaves the other intact as a proxy, so both appear less important than their combined effect."
+"What does a 1D Partial Dependence Plot (PDP) show?","The average model prediction as a single feature varies across a grid while marginalizing over all other features."
+"What is the main weakness of Partial Dependence Plots (PDP)?","When features are correlated, PDP evaluates impossible/unrealistic feature combinations (e.g., 0.1 miles with $80 fare)."
+"What are SHAP (Shapley) values based on?","Cooperative game theory: the average marginal contribution of a feature across all possible feature coalitions."
+"What are the four Shapley value axioms?","Efficiency (sum to prediction minus baseline), Symmetry, Dummy (zero for unused features), and Additivity."
+"What is the difference between Global and Local explanations?","Global explains overall model behavior across the dataset; Local explains why a single prediction was made."
+"Why can't you always treat feature importance as causal effect?","Models exploit correlations (and proxies) in observational data, which do not imply causal intervention effects."
+"What is an Individual Conditional Expectation (ICE) plot?","The per-sample curves whose average forms the Partial Dependence Plot (PDP), revealing heterogeneous effects."

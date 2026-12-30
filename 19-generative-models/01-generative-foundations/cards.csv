@@ -1,0 +1,11 @@
+question,answer
+"What is the difference between discriminative and generative modeling?","Discriminative models learn P(y|x) to classify; generative models learn P(x) or P(x|y) to score likelihoods and sample new data."
+"What are the two core queries a generative model can answer?","Density estimation (computing P(x)) and Sampling (generating new x ~ P(x))."
+"What is an explicit density model?","A model that defines a tractable (or lower-bounded) probability density P_theta(x), such as GMMs, autoregressive models, and VAEs."
+"What is an implicit generative model?","A model that defines a sampling process x = G(z) without an explicit tractable density P(x), such as GANs."
+"Why do we maximize log-likelihood instead of raw likelihood?","Log turns products of probabilities into sums, preventing numerical underflow and simplifying gradients."
+"Maximizing MLE is equivalent to minimizing which divergence?","KL divergence D_KL(P_data || P_theta)."
+"How do you sample from a Gaussian Mixture Model (ancestral sampling)?","First sample a component z ~ Categorical(pi), then sample x ~ N(mu_z, Sigma_z)."
+"Why does EM for GMMs need a small variance floor?","If a Gaussian component collapses onto a single data point, its variance goes to 0 and log-likelihood blows up to +infinity."
+"Why do simple GMMs fail on high-dimensional images?","Images lie on complex non-linear manifolds in thousands of dimensions where local Gaussian blobs cannot cover the modes."
+"What happens if you fit a 1-component Gaussian to two separated clusters?","It places its mean in the empty gap between the clusters, generating unrealistic samples."

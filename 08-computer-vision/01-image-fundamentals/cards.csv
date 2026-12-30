@@ -1,0 +1,7 @@
+question,answer
+"What is the difference between HWC and CHW tensor layouts?","HWC stores (Height, Width, Channels) used by OpenCV/NumPy; CHW stores (Channels, Height, Width) used by PyTorch/TensorRT."
+"What color channel order does OpenCV cv2.imread() return by default?","BGR (Blue, Green, Red), whereas most deep learning models expect RGB."
+"What is the standard luminance formula for RGB to grayscale?","Y = 0.299 * R + 0.587 * G + 0.114 * B."
+"Why do object detectors use letterbox resizing instead of naive stretching?","Letterboxing preserves aspect ratio using scale = min(target_h/H, target_w/W) and pads the remaining borders, avoiding geometric distortion."
+"What does an image intensity histogram reveal?","The distribution of pixel brightness values, helping diagnose underexposure, overexposure, or low contrast."
+"How do you convert a single HWC image to a batched NCHW float32 tensor normalized to [0, 1]?","Transpose (2, 0, 1), add batch dimension [None, ...], cast to float32, and divide by 255.0."

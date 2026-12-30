@@ -1,13 +1,11 @@
-# 12 - Explainable AI & Model Interpretability
+# 12 — Explainable AI ("The Glass Box")
 
-> **Prerequisites:** [03-classification](../03-classification/README.md), [04-tree-based-models](../04-tree-based-models/README.md)
+**Start here:** [lesson.md](lesson.md)
 
-## Assets
-- [notes.md](notes.md)
-- [cheatsheet.md](cheatsheet.md)
-- [worked-examples.md](worked-examples.md)
-- [worksheet.md](worksheet.md)
-- [solutions.md](solutions.md)
-- [resources.md](resources.md)
-- `code/` (`fundamentals.py`, `implementation.py`, `experiments.py`)
-- `labs/lab_01.md` · `assignments/assignment_01.md` · `tests/`
+## Quick files
+- [lesson.md](lesson.md) — 10-section Quest lesson (Permutation Importance, Partial Dependence, SHAP Intuition, Collinearity Traps)
+- [src/scratch.py](src/scratch.py) — Permutation Importance and 1D Partial Dependence from scratch
+- [src/real_tool.py](src/real_tool.py) — `scikit-learn` `permutation_importance` & PDP on NYC Yellow Taxi data (`assets/xai_permutation_and_pdp.png`)
+- [tests/test_quest.py](tests/test_quest.py) — Scratch vs `sklearn.inspection` agreement tests
+- [boss-fight/README.md](boss-fight/README.md) — Boss Fight: Unmask the Distractor Feature
+- [cards.csv](cards.csv) — 10 Anki recall cards

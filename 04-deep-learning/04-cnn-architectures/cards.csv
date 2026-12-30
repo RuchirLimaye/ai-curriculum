@@ -1,0 +1,11 @@
+question,answer
+"What two inductive biases make CNNs far more parameter-efficient than MLPs on images?","Locality (nearby pixels are correlated) and translation equivariance via weight sharing across spatial positions."
+"What is the exact output spatial size formula for 2D convolution?","floor((W + 2*P - K) / S) + 1."
+"How many parameters does a Conv2d(in=3, out=16, kernel=3) layer have (with bias)?","16 * (3 * 3 * 3) + 16 = 448 parameters, regardless of image resolution."
+"Why do two stacked 3x3 convolutions outperform a single 5x5 convolution?","They achieve the same 5x5 receptive field with fewer parameters (18*C^2 vs 25*C^2) and add an extra non-linearity."
+"What is the receptive field of a neuron in a CNN?","The region of the original input image that can influence that neuron's activation."
+"What does 2x2 MaxPooling accomplish?","It downsamples spatial dimensions by 2x, increases receptive field, and adds local translation invariance."
+"Why does PyTorch Conv2d actually compute cross-correlation instead of mathematical convolution?","It slides the kernel without flipping it 180 degrees; since weights are learned, flipping makes no difference."
+"What problem do ResNet skip connections (y = F(x) + x) solve?","They create an identity gradient highway that prevents vanishing gradients and degradation in very deep CNNs."
+"What happens if you apply padding=0 with 3x3 kernels repeatedly on a small 8x8 image?","Spatial dimensions shrink by 2 pixels per layer (8 -> 6 -> 4 -> 2 -> 0) and quickly collapse."
+"What does 'same' padding mean?","Choosing padding P = (K - 1) // 2 (for stride 1, odd K) so output height and width match the input."

@@ -1,0 +1,11 @@
+question,answer
+"Why does SGD with Momentum outperform vanilla SGD in narrow loss canyons?","Momentum accumulates an exponential moving average of past gradients, canceling perpendicular oscillations and accelerating along the consistent valley direction."
+"What two moments does Adam track per parameter?","First moment m_t (mean of gradients, direction) and second moment v_t (uncentered variance of squared gradients, adaptive scale)."
+"Why does Adam need bias correction (dividing by 1 - beta^t)?","m_0 and v_0 start at 0, so early estimates are biased toward zero without dividing by (1 - beta^t)."
+"What is the difference between L2 regularization and AdamW (decoupled weight decay)?","In AdamW, weight decay is applied directly to weights rather than inside the adaptive gradient scaling, keeping decay uniform."
+"Why does He/Kaiming initialization use variance 2/n_in instead of 1/n_in?","ReLU zeroes out negative pre-activations, halving activation variance; the factor of 2 compensates."
+"Why do Transformers prefer LayerNorm or RMSNorm over BatchNorm?","Sequence lengths vary and batch sizes can be small; LayerNorm/RMSNorm normalize per token across features with no batch-size dependence."
+"How does RMSNorm simplify LayerNorm?","RMSNorm skips mean-centering and divides only by the root-mean-square of activations, saving compute with similar stability."
+"What is gradient clipping and when is it used?","Rescaling gradients when ||g|| > threshold to prevent exploding updates (common in RNNs and Transformers)."
+"Why do flat minima generalize better than sharp minima?","In flat minima, small shifts between train and test loss landscapes cause minimal accuracy degradation."
+"What is Internal Covariate Shift?","The shifting distribution of layer inputs during training as earlier weights update, which normalization layers stabilize."

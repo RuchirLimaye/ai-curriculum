@@ -1,0 +1,11 @@
+question,answer
+"Why should cyclical features like hour-of-day be encoded with sin and cos?","So that periodic boundaries (23:00 and 00:00) sit next to each other on the unit circle instead of 23 units apart."
+"Why should categorical IDs like VendorID or RatecodeID be one-hot encoded for linear models?","Raw integer IDs falsely imply ordinal magnitude and spacing between categories."
+"What is the difference between StandardScaler and MinMaxScaler?","StandardScaler centers to mean 0 and std 1; MinMaxScaler rescales to [0, 1] and is more sensitive to outliers."
+"Why must imputation statistics be computed on the training split only?","Computing means or medians on the full dataset leaks test-set distribution into training."
+"What are Filter methods for feature selection?","Model-agnostic statistical tests (correlation, mutual information, chi-square) run before training."
+"What are Wrapper methods for feature selection?","Iterative search methods (like Recursive Feature Elimination) that evaluate subsets using a model's score."
+"What are Embedded methods for feature selection?","Models that select features during training, such as Lasso (L1) or tree-based feature importance."
+"What is Feature Leakage?","Including a feature computed from or only known after the target event (e.g., total_amount when predicting tip_amount)."
+"What does ColumnTransformer solve in scikit-learn?","Applying different preprocessing pipelines (e.g., scaling numeric, one-hot encoding categorical) cleanly without leakage."
+"Why do linear and distance-based models benefit more from feature scaling than Decision Trees?","Trees only threshold monotonic feature order, whereas linear/L2/distance models depend on feature magnitudes."

@@ -1,0 +1,8 @@
+question,answer
+"Why do LLMs use subword tokenization like BPE instead of word-level or character-level?","BPE balances vocabulary size and sequence length: common words stay whole while rare words split into known subwords without <UNK>."
+"What does the causal mask in decoder-only Transformers prevent?","It prevents token i from attending to future tokens j > i by setting upper-triangular attention scores to -inf before softmax."
+"What is the formula for Perplexity?","PPL = exp(-1/N * sum(log P(t_i | t_<i))), the exponential of average cross-entropy loss."
+"If a model assigns uniform probability 1/V to every token in a vocabulary of size V, what is its perplexity?","V."
+"What does lowering temperature T < 1 do to next-token probabilities?","It sharpens the distribution, making high-probability tokens even more likely (T -> 0 approaches greedy decoding)."
+"How does Top-p (nucleus) sampling differ from Top-k?","Top-p keeps the smallest set of top tokens whose cumulative probability >= p, adapting dynamically to flat vs. peaked distributions."
+"Why do we divide QK^T by sqrt(d_k) in scaled dot-product attention?","To prevent dot products from growing large in magnitude with d_k, which would push softmax into tiny-gradient saturation regions."

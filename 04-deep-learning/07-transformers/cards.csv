@@ -1,0 +1,11 @@
+question,answer
+"What are the two main sublayers inside a standard Transformer decoder block?","Causal Multi-Head Self-Attention (token communication) followed by a position-wise Feed-Forward Network (token computation), each with residual + norm."
+"Why do modern Transformers use Pre-LN instead of Post-LN?","Pre-LN places normalization inside the residual branch, keeping the main residual highway clean so gradients flow without warmup instability."
+"What is the autoregressive pretraining objective for GPT models?","Next-token prediction: minimizing cross-entropy loss -sum log P(x_{t+1} | x_{<=t})."
+"What problem does KV caching solve during LLM inference?","It caches past Keys and Values so generating each new token takes O(T) instead of recomputing O(T^2) attention from scratch."
+"What is the memory trade-off of KV caching?","Speed increases dramatically, but GPU VRAM grows linearly with batch size, layers, heads, and sequence length."
+"How does Grouped-Query Attention (GQA) shrink the KV cache?","Multiple query heads share a smaller number of key/value heads (e.g., 8 Q heads per KV head)."
+"What is RoPE (Rotary Position Embedding)?","Rotating Q and K vectors by position-dependent angles so their dot product naturally encodes relative token distance (m - n)."
+"What is SwiGLU?","A gated FFN variant: (SiLU(x W_1) * x W_3) W_2, widely used in modern LLMs like Llama."
+"How does Mixture of Experts (MoE) scale model capacity without scaling FLOPs linearly?","A router activates only top-k (e.g., 2 of 8) expert FFNs per token, decoupling total parameters from active compute."
+"Why are Transformer decoder blocks 100% parallelizable across sequence length during training?","With causal masking, all T next-token predictions are computed in one matrix multiply without sequential recurrence."

@@ -44,7 +44,10 @@ make progress  # Show current XP, level, and completed lessons
 | [14-reference](14-reference/README.md) | Master glossary, formula reference, commands, architecture patterns, reading list, research papers |
 | [15-speech-and-audio-ai](15-speech-and-audio-ai/README.md) | 6 modules (`01`–`06`) + offline voice assistant mini-project: audio, DSP/FFT, ASR, TTS, VAD, voice agents |
 | [16-robotics-and-edge-ai](16-robotics-and-edge-ai/README.md) | *(Optional Specialization)* 5 modules (`01`–`05`) + robot sim mini-project: kinematics, ROS 2, SLAM, planning, industrial control |
-| [17-specializations](17-specializations/README.md) | *(Optional Specializations)* 4 modules (`01`–`04`): Reinforcement Learning, Causal Inference, Graph ML, Recommender Systems |
+| [17-specializations](17-specializations/README.md) | *(Optional Specializations)* 4 modules (`01`–`04`): Reinforcement Learning (6 Quest lessons + A7), Causal Inference, Graph ML, Recommender Systems |
+| [18-nlp](18-nlp/README.md) | 6 Quest lessons (`01`–`06`): tokenization/BPE, word embeddings, contextual search (A9), sequence labeling, MT, evaluation |
+| [19-generative-models](19-generative-models/README.md) | 5 Quest lessons (`01`–`05`): GMMs, autoencoders, VAEs (A6), GANs, diffusion models |
+| [20-ai-strategy-and-system-design](20-ai-strategy-and-system-design/README.md) | 7 lessons (`01`–`07`): choosing AI projects, product anatomy, responsible AI, AI & work, ML system design, A/B testing, research frontiers |
 
 ## Big picture
 

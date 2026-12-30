@@ -1,6 +1,6 @@
 # 08 - Computer Vision & Multimodal AI
 
-Twelve modules taking you from pixel/color fundamentals and camera geometry to object detection, multi-object tracking, VLMs, video analytics, TensorRT optimization, and DeepStream edge deployment.
+Thirteen modules taking you from pixel/color fundamentals and camera geometry to object detection, multi-object tracking, VLMs, video analytics, TensorRT optimization, DeepStream edge deployment, and the Busbar Counter capstone.
 
 Prerequisites: [04-deep-learning](../04-deep-learning/README.md).
 
@@ -20,3 +20,4 @@ Prerequisites: [04-deep-learning](../04-deep-learning/README.md).
 | 10 | [Video Analytics](10-video-analytics/README.md) | Frame sampling, FPS budgets, temporal hysteresis, multi-cam sync, backpressure |
 | 11 | [Model Optimization](11-model-optimization/README.md) | ONNX, TensorRT, FP16, INT8 calibration, GPU profiling |
 | 12 | [Edge AI & DeepStream](12-edge-ai-and-deepstream/README.md) | GStreamer, DeepStream (`nvstreammux`/`nvinfer`/`nvtracker`), RTSP, NVMM, Jetson |
+| 13 | [Capstone: Busbar Counter](13-capstone-busbar-counter/README.md) | Arcade A10: PACE workflow, 1D projection baseline, adaptive thresholding, MAE eval |

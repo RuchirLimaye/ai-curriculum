@@ -1,0 +1,11 @@
+question,answer
+"Why must you NEVER use random K-Fold shuffling on time-series data?","Shuffling lets future observations train a model evaluated on earlier timestamps (temporal leakage)."
+"What is the Naive Persistence baseline in forecasting?","Predicting y_hat_t = y_{t-1}; any useful forecasting model should beat this simple benchmark."
+"How do you prevent data leakage when computing a rolling mean feature?","Apply .shift(1) before .rolling(...) so the current target y_t is never included in its own feature."
+"What is Expanding-Window (Walk-Forward) Cross-Validation?","Training on [1..t] and validating on [t+1..t+h], then expanding the training window forward in time."
+"What is an Autoregressive AR(p) model?","A linear model predicting y_t from its own p past values y_{t-1}, ..., y_{t-p}."
+"What does Weak Stationarity mean?","Mean, variance, and autocovariance at lag k are constant over time."
+"How do you remove a linear trend from a non-stationary series?","First-order differencing: delta_y_t = y_t - y_{t-1}."
+"Why should lag-24 be included when forecasting hourly city traffic?","Hourly demand has strong daily seasonality, so yesterday's same hour is highly informative."
+"What happens if you fit StandardScaler on the full time series before splitting?","Future peaks and means leak into earlier training windows."
+"Why do tree models struggle to extrapolate an upward trend in time series?","Trees predict constant leaf averages within observed training bounds unless the series is detrended/differenced."

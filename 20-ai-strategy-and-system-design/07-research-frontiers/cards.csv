@@ -1,0 +1,5 @@
+question,answer
+"What do neural scaling laws (Kaplan / Chinchilla) describe?","Predictable power-law improvements in loss as model parameters N, training tokens D, and compute C scale together."
+"What is test-time compute scaling?","Allocating extra inference computation (chain-of-thought search, verification, sampling) to solve harder reasoning tasks."
+"What separates an autonomous agent from a single-turn LLM call?","An iterative plan -> tool-action -> observation -> verification loop with state/memory and safety bounds like max_steps."
+"What is scalable oversight in AI safety?","Using AI-assisted critique/evaluation (e.g., RLAIF, Constitutional AI) to supervise tasks too complex or voluminous for humans to label alone."

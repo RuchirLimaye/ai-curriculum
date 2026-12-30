@@ -1,0 +1,8 @@
+question,answer
+"What is the LoRA forward pass equation?","h = W_0 x + (alpha / r) * B A x, where W_0 is frozen and A, B have rank r << min(d_in, d_out)."
+"Why is LoRA matrix B initialized to zeros while A is random Gaussian?","So that delta_W = B A = 0 at step 0 (preserving pretrained behavior) while A breaks symmetry for non-zero gradients."
+"How many trainable parameters does LoRA add to a (d_in x d_out) weight matrix with rank r?","r * (d_in + d_out), compared to d_in * d_out for full fine-tuning."
+"How do you eliminate LoRA's inference latency overhead?","Merge the adapter into the base weight once before serving: W_merged = W_0 + (alpha / r) * (B @ A)."
+"What is QLoRA?","Quantized LoRA: freezing the base model in 4-bit NormalFloat (NF4) precision while training 16-bit LoRA adapters."
+"What is catastrophic forgetting in fine-tuning?","When fine-tuning on a narrow dataset overwrites general capabilities; mitigated by multitask mixing, lower LR, or PEFT/LoRA."
+"Why is LoRA convenient for multi-tenant serving?","One frozen base model can stay in GPU memory while tiny task-specific LoRA adapters are swapped per request."

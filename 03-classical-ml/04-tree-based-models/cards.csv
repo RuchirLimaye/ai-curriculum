@@ -1,0 +1,11 @@
+question,answer
+"What does Gini impurity measure at a Decision Tree node?","The probability of misclassifying a randomly chosen sample if labeled according to the node's class distribution: 1 - sum(p_c^2)."
+"Why don't Decision Trees require feature scaling?","Splits only depend on feature ordering (x_j <= t), which is invariant to monotonic scaling."
+"What is Bagging (Bootstrap Aggregation)?","Training multiple models on random bootstrap samples (with replacement) and averaging/voting to reduce variance."
+"Why does Random Forest subsample features at each split (e.g. sqrt(d))?","To decorrelate trees so a single dominant feature doesn't make all trees nearly identical."
+"What is Out-of-Bag (OOB) error in Random Forest?","Validation error measured on the ~36.8% of training samples not selected in each tree's bootstrap draw."
+"How does Gradient Boosting differ from Random Forest?","Random Forest trains deep trees in parallel to cut variance; Gradient Boosting trains shallow trees sequentially on residuals to cut bias."
+"In Gradient Boosting with MSE loss, what is the pseudo-residual?","The negative gradient of 0.5*(y - F(x))^2 with respect to F(x), which equals y - F(x)."
+"What happens if Gradient Boosting uses too high a learning rate or too many trees?","It overfits the training residuals and degrades test generalization."
+"Why can't Decision Trees extrapolate a linear trend outside the training domain?","Leaves predict constant averages of training targets, so predictions flatten outside observed feature bounds."
+"Which hyperparameter most directly prevents a single Decision Tree from memorizing noise?","max_depth (or min_samples_leaf / cost-complexity pruning ccp_alpha)."

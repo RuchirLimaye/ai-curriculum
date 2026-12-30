@@ -1,0 +1,11 @@
+question,answer
+"What is Bayes' Theorem?","P(H | D) = P(D | H) * P(H) / P(D): Posterior = (Likelihood * Prior) / Evidence."
+"What are the three components of Bayes' rule in words?","Prior (initial belief before data), Likelihood (how well hypothesis explains data), and Posterior (updated belief)."
+"What is the Base Rate Fallacy?","Ignoring a low prior probability P(H) when interpreting a high-accuracy test, causing false positives to dominate."
+"What is Cromwell's Rule in Bayesian inference?","Never assign a prior probability of 0 (or 1) to a possible event, because no finite amount of data can ever change a 0 prior."
+"How do you compute Variance from Expectation?","Var(X) = E[X^2] - (E[X])^2 = E[(X - E[X])^2]."
+"What does Independence P(A and B) = P(A)*P(B) mean?","Knowing event B occurred gives zero information about the probability of event A."
+"Why does Naive Bayes use log-probabilities?","Multiplying many small likelihoods causes floating-point underflow to 0.0; log-sum turns products into stable sums."
+"What is a conjugate prior (e.g., Beta-Binomial)?","A prior whose posterior belongs to the same distribution family, giving a closed-form update."
+"How does a Bayesian agent handle noisy observations?","By using a soft likelihood (e.g., 1 - epsilon for matching, epsilon for mismatching) instead of hard elimination."
+"What is the difference between a PMF and a PDF?","A PMF gives exact probabilities P(X = x) for discrete values; a PDF gives density f(x) whose integral over an interval is probability."

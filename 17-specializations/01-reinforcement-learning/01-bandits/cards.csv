@@ -1,0 +1,11 @@
+question,answer
+"What is the exploration-exploitation dilemma?","Balancing trying uncertain actions to discover better rewards (exploration) vs choosing the currently best-known action (exploitation)."
+"How does incremental mean update Q(a) work?","Q_new = Q_old + (1 / N(a)) * (r - Q_old), requiring O(1) memory per arm."
+"What is cumulative regret R_T?","The sum over t=1..T of (mu* - mu_{a_t}), measuring total reward lost by not always pulling the optimal arm."
+"Why does constant epsilon-greedy suffer linear O(T) regret?","Because it keeps pulling random suboptimal arms with probability epsilon forever."
+"What is the core idea behind UCB1?","Optimism in the face of uncertainty: add an exploration bonus c * sqrt(ln(t) / N(a)) that shrinks as an arm is pulled more."
+"What regret rate does UCB1 achieve?","O(log T), matching the Lai-Robbins theoretical lower bound."
+"What happens if pure greedy (epsilon=0) gets an unlucky first reward on the best arm?","It can lock onto a suboptimal arm forever and never discover the best arm."
+"How does Thompson Sampling differ from UCB1?","Thompson Sampling maintains a Bayesian posterior over each arm's mean and samples from it rather than adding a deterministic bonus."
+"How does a Multi-Armed Bandit differ from a full MDP?","A bandit has only one state (actions do not change future states), whereas MDPs have state transitions."
+"When is an exponential recency-weighted update (alpha * (r - Q)) better than 1/N(a)?","In non-stationary bandits where arm reward distributions drift over time."

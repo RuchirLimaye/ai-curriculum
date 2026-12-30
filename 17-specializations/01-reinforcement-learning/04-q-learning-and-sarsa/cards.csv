@@ -1,0 +1,11 @@
+question,answer
+"What is Temporal-Difference (TD) learning?","Learning value estimates from sampled transitions (s, a, r, s') by bootstrapping on current estimates rather than waiting for episode end or knowing P(s'|s,a)."
+"What is the TD error in Q-learning?","delta = r + gamma * max_{a'} Q(s', a') - Q(s, a)."
+"What is the key difference between Q-learning and SARSA?","Q-learning is off-policy (updates toward max_{a'} Q(s',a')); SARSA is on-policy (updates toward Q(s', a') for the actually chosen action a')."
+"Why does SARSA outperform Q-learning during training on CliffWalking?","SARSA accounts for its own epsilon-greedy exploration mistakes and walks safely away from the cliff edge."
+"Why is Q-learning called off-policy?","It evaluates/improves the greedy target policy while collecting data with a different exploratory behavior policy (e.g. epsilon-greedy)."
+"What is maximization bias in Q-learning?","Using max_{a'} Q(s', a') over noisy estimates systematically overestimates true action values."
+"How does Double Q-learning fix maximization bias?","It decouples action selection (using Q1) from action evaluation (using Q2): r + gamma * Q2(s', argmax_a Q1(s', a))."
+"What happens if learning rate alpha = 1.0 in a noisy environment?","Q-values overwrite past experience with each single noisy sample and fail to converge."
+"Why do we decay epsilon over training?","Explore broadly early when Q is unknown, then exploit the learned policy later to maximize return."
+"Why does tabular Q-learning fail on continuous or image state spaces like Atari?","The Q-table would need exponentially many rows, and cannot generalize between similar unseen states."

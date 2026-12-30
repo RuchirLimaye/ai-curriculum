@@ -1,0 +1,11 @@
+question,answer
+"Why is Accuracy misleading on a 99:1 imbalanced dataset?","A trivial majority-class dummy gets 99% accuracy while achieving 0% recall on the minority class."
+"What is the formula for Precision?","TP / (TP + FP): the fraction of positive predictions that are actually positive."
+"What is the formula for Recall (Sensitivity / TPR)?","TP / (TP + FN): the fraction of actual positives correctly detected."
+"Why does F1 use the harmonic mean instead of the arithmetic mean?","Harmonic mean severely penalizes extreme imbalances (e.g., Recall=1.0, Precision=0.02 gives F1=0.039, not 0.51)."
+"What is the probabilistic interpretation of ROC-AUC?","The probability that a randomly chosen positive example is ranked higher than a randomly chosen negative example."
+"Why is Precision-Recall AUC preferred over ROC-AUC on rare-event datasets?","ROC-AUC uses FPR = FP/(FP+TN), which stays tiny when TN is huge, masking many false positives."
+"When should you prefer MAE over RMSE in regression?","When outliers should not dominate the loss, since MAE grows linearly while RMSE squares errors."
+"What does R^2 = 0 mean?","The model predicts no better than always predicting the sample mean y_bar."
+"Why shouldn't you use 0.5 as the default threshold on imbalanced or cost-asymmetric problems?","The optimal decision threshold depends on class priors and the relative cost of FP vs FN."
+"What is a Confusion Matrix?","A table of TN, FP, FN, TP comparing actual labels against predicted classes."

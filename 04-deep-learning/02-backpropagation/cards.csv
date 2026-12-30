@@ -1,0 +1,11 @@
+question,answer
+"What problem does backpropagation solve compared to finite differences?","Backprop computes gradients for all parameters in a single backward pass (~1x forward cost) instead of O(P) forward passes."
+"In what order does backpropagation traverse the computational graph?","Reverse topological order, starting from the scalar loss and moving backward to the inputs."
+"Why must an autograd engine use += instead of = when accumulating gradients?","If a node is used multiple times (fan-out), the multivariable chain rule sums the gradient contributions from all outgoing paths."
+"Why is reverse-mode autodiff preferred over forward-mode in deep learning?","Deep networks have millions of inputs (weights) and 1 scalar output (loss); reverse-mode scales with outputs, not inputs."
+"What is the local derivative of z = x * y with respect to x?","dz/dx = y (the other operand's forward value)."
+"What is the local derivative of z = x + y with respect to x and y?","Both are 1.0; addition acts as a gradient router/distributor."
+"Why does sigmoid suffer from vanishing gradients in deep networks?","Its maximum derivative is 0.25 (at z=0) and approaches 0 for large |z|, causing exponential decay across layers."
+"What happens if you call loss.backward() twice without zeroing gradients?","Gradients accumulate on top of previous values, doubling or corrupting the update direction."
+"What is the derivative of ReLU(z) = max(0, z)?","1 if z > 0, else 0."
+"What is the main memory bottleneck of backpropagation?","Intermediate forward activations must be stored in memory until their corresponding backward pass executes."

@@ -1,0 +1,5 @@
+question,answer
+"What are the two diligence gates before starting an AI project?","Technical diligence (feasibility, data availability, error tolerance) and Business diligence (ROI, KPI impact, workflow integration)."
+"When should a team Buy vs. Build an AI capability?","Buy/use APIs for commodity tasks (OCR, transcription, generic chat); Build when proprietary data and differentiated IP create competitive advantage."
+"Why is acceptable error rate a business decision, not just an ML metric?","Different domains tolerate different false-positive/false-negative costs (e.g., movie recommendations vs. medical diagnosis)."
+"What is the #1 cause of wasted ML engineering effort?","Building a custom model before validating that the output actually changes a user or business decision."

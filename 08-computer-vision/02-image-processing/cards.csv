@@ -1,0 +1,7 @@
+question,answer
+"What is the output spatial size formula for 2D convolution?","floor((H + 2*P - K) / S) + 1, where H is input size, P is padding, K is kernel size, and S is stride."
+"What does a Sobel filter detect?","Spatial intensity gradients (edges): G_x detects vertical edges (horizontal changes), G_y detects horizontal edges."
+"How do you compute total edge strength from Sobel G_x and G_y?","Magnitude G = sqrt(G_x^2 + G_y^2)."
+"Why must smoothing/blur kernels have weights summing to 1?","So that constant-intensity regions keep the same average brightness instead of getting brighter or darker."
+"What is the effect of 'same' padding (P = (K-1)/2 for odd K, S=1)?","It preserves the exact input height and width in the output feature map."
+"How does a Gaussian blur kernel differ from a box blur kernel?","Gaussian blur weights center pixels more heavily than corner pixels, reducing blocky ringing artifacts."

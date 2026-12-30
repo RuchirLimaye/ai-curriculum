@@ -1,0 +1,11 @@
+question,answer
+"What is the gradient nabla f(x) geometrically?","The vector of partial derivatives pointing in the direction of steepest ascent, perpendicular to contour lines."
+"What is the multivariable chain rule?","Sum of products of partial derivatives along all paths from input variable to output: dz/dx = sum_i (dz/dy_i)(dy_i/dx)."
+"What is the Jacobian matrix J of f: R^n -> R^m?","The m x n matrix of all first-order partial derivatives J_{ij} = df_i / dx_j."
+"What is the Hessian matrix H of a scalar function f: R^n -> R?","The symmetric n x n matrix of second partial derivatives H_{ij} = d^2 f / (dx_i dx_j), measuring local curvature."
+"How do Hessian eigenvalues classify a critical point (where nabla f = 0)?","All > 0: local minimum; all < 0: local maximum; mixed positive and negative: saddle point."
+"Why are saddle points more common than local minima in high dimensions?","For d eigenvalues to all be positive randomly takes (1/2)^d probability, so mixed signs dominate as d grows."
+"What is the backpropagation recursion for a hidden layer?","delta^(l) = (W^(l+1)^T delta^(l+1)) * f'(z^(l)), passing error backward through transposed weights."
+"Why do we transpose W^(l+1) in the backward pass?","Forward multiplies x by W (dim_in -> dim_out); backward maps output sensitivity back to input sensitivity (dim_out -> dim_in)."
+"Why can't you classify a point using Hessian eigenvalues if nabla f != 0?","Second-derivative curvature only characterizes minima/maxima/saddles at stationary points where the slope is zero."
+"What is the difference between a directional derivative and the gradient?","The directional derivative along unit u is nabla f . u, which is maximized when u points along nabla f."

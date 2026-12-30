@@ -1,0 +1,9 @@
+question,answer
+"What are the HHH alignment values in RLHF?","Helpfulness, Honesty, and Harmlessness."
+"Why is ranking multiple completions better than thumbs-up/down for RLHF?","Ranking provides richer relative signal and generates multiple pairwise comparisons (y_w > y_l) per prompt."
+"What loss function trains the RLHF Reward Model?","Pairwise Bradley-Terry log-sigmoid loss: -log(sigmoid(r_chosen - r_rejected))."
+"What is reward hacking in RLHF?","When the policy exploits flaws in the reward model (e.g., repetitive polite filler) to get high reward while degrading real quality."
+"How does the KL divergence penalty prevent reward hacking?","It penalizes the updated policy pi_theta for diverging too far from the frozen SFT reference model pi_ref: r_total = r_RM - beta * KL."
+"Why does combining LoRA with RLHF save ~50% memory?","The frozen reference model and active policy share the same base weights; only lightweight LoRA adapters are updated."
+"How does DPO (Direct Preference Optimization) simplify RLHF?","DPO skips training a separate reward model and PPO rollout loop, optimizing the policy directly on preference pairs (y_w, y_l)."
+"What are the two phases of Constitutional AI?","Phase 1: Supervised self-critique and revision against constitutional rules; Phase 2: RLAIF (AI-labeled preferences -> RM + PPO)."

@@ -1,0 +1,5 @@
+question,answer
+"What is the AI Data Flywheel (Virtuous Cycle)?","Better product -> more users -> more usage & correction data -> better model -> even better product."
+"How should AI product UX handle probabilistic outputs?","Surface citations/confidence, make human correction effortless, and design graceful fallbacks for low-confidence cases."
+"What is Human-in-the-Loop (HITL) routing?","Sending low-confidence or high-stakes predictions to human reviewers and feeding their corrections back into training data."
+"Why are latency budgets product-dependent?","Interactive UX (autocomplete, voice) requires <100ms, while async batch workflows (document indexing) tolerate seconds."

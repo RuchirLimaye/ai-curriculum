@@ -1,0 +1,11 @@
+question,answer
+"What is the formula for symmetric INT8 quantization scale s?","s = max(|w|) / 127, with zero_point = 0."
+"What is the maximum possible rounding error in symmetric uniform quantization?","s / 2 (half of one quantization step)."
+"Why do extreme activation or weight outliers hurt per-tensor quantization?","A single large outlier forces the shared scale s to be huge, collapsing normal values into just a few integer bins."
+"How does per-channel (or group-wise) quantization fix outliers?","Each output channel or small group (e.g. 128 weights) gets its own scale factor, isolating outliers."
+"What is the difference between PTQ and QAT?","PTQ (Post-Training Quantization) quantizes a trained model with little/no retraining; QAT (Quantization-Aware Training) simulates quantization during training with Straight-Through Estimators."
+"What is the Straight-Through Estimator (STE)?","Treating the non-differentiable round() operation as an identity function (grad = 1) during backpropagation in QAT."
+"How does SmoothQuant enable INT8 activation+weight quantization in LLMs?","It mathematically migrates quantization difficulty from outlier-heavy activations into weights via a per-channel scaling factor."
+"What is Knowledge Distillation?","Training a compact student model to mimic a larger teacher model's soft probability distribution (via temperature-scaled KL divergence)."
+"What is the difference between unstructured pruning and 2:4 structured sparsity?","Unstructured pruning zeros arbitrary weights (hard to accelerate on GPUs); 2:4 sparsity zeros 2 of every 4 weights, enabling 2x Tensor Core speedup."
+"Roughly how much VRAM does a 70B model's weights take in FP16 vs INT4?","~140 GB in FP16 vs ~35 GB in INT4 (4x compression)."

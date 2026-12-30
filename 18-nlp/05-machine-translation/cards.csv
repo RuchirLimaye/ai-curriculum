@@ -1,0 +1,11 @@
+question,answer
+"What was the information bottleneck in early RNN Seq2Seq models?","Compressing an entire variable-length source sentence into a single fixed-size final hidden state."
+"How does Attention solve the Seq2Seq bottleneck?","It lets the decoder compute a weighted sum over all encoder hidden states at every decoding step."
+"What is Teacher Forcing?","Feeding the ground-truth previous token into the decoder during training instead of its own previous prediction."
+"What is Exposure Bias?","The mismatch between training (seeing ground-truth history via teacher forcing) and inference (seeing the model's own potentially erroneous predictions)."
+"How does Beam Search differ from greedy decoding?","Beam search tracks the top-B partial sequences at each step rather than committing to only the single highest-probability token."
+"Why does unnormalized Beam Search favor shorter sentences?","Log-probabilities are <= 0, so every extra token reduces the total sum of log-probabilities."
+"How do you fix Beam Search's bias toward short outputs?","Divide the cumulative log-probability by (sequence_length ^ alpha) as a length penalty."
+"What happens when beam_width = 1?","Beam search reduces to standard greedy decoding."
+"Why are RNN encoders slow to train on long sentences?","Recurrent steps depend sequentially on h_{t-1}, preventing parallelization across time steps."
+"What is the difference between additive (Bahdanau) and multiplicative (Luong/dot) attention?","Additive uses a small MLP on [s_t; h_i]; multiplicative computes a dot product s_t^T W h_i."

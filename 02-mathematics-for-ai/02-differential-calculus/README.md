@@ -1,14 +1,15 @@
-# 02 - Differential Calculus
+# 02 — Differential Calculus ("The Slope Detective")
 
-> **Prerequisites:** [01-linear-algebra](../01-linear-algebra/README.md)
+**Start here:** [lesson.md](lesson.md)
 
-## Assets
-- [notes.md](notes.md) — Formal theory, derivations, and engineering applications
-- [cheatsheet.md](cheatsheet.md) — Quick reference formulas & patterns
-- [worked-examples.md](worked-examples.md) — Step-by-step numerical examples
-- [worksheet.md](worksheet.md) — Conceptual, mathematical, and coding exercises
-- [solutions.md](solutions.md) — Complete worked solutions
-- [resources.md](resources.md) — Textbooks and authoritative references
-- `code/` — Pure-Python `fundamentals.py`, `implementation.py`, `experiments.py`
-- `tests/` — Unit tests (`python3 -m unittest discover -s tests`)
-- `labs/`, `assignments/`, `mini-project/`
+## Quick files
+- [lesson.md](lesson.md) — 10-section Quest lesson (Hook → Toy → Unplugged → Scratch → PyTorch → Break It → Math → Recall)
+- [src/scratch.py](src/scratch.py) — Activations, central finite differences, and 1D chain rule
+- [src/real_tool.py](src/real_tool.py) — PyTorch autograd comparison + vanishing gradient plotter (`assets/activations_and_vanishing_grad.png`)
+- [tests/test_quest.py](tests/test_quest.py) — Finite-difference & PyTorch agreement tests
+- [boss-fight/README.md](boss-fight/README.md) — 3-stage Autograd Chain challenge
+- [cards.csv](cards.csv) — 10 Anki recall cards
+
+## Legacy Reference Assets
+- [notes.md](notes.md), [cheatsheet.md](cheatsheet.md), [worked-examples.md](worked-examples.md), [worksheet.md](worksheet.md), [solutions.md](solutions.md), [resources.md](resources.md)
+- `code/`, `labs/`, `assignments/`, `mini-project/`

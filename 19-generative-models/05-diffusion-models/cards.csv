@@ -1,0 +1,11 @@
+question,answer
+"What are the two processes in a Diffusion Model (DDPM)?","A fixed forward process that gradually adds Gaussian noise until data becomes N(0,I), and a learned reverse process that denoises step by step."
+"Why can we sample x_t directly from x_0 in closed form?","Because sums of independent Gaussians are Gaussian: x_t = sqrt(alpha_bar_t) * x_0 + sqrt(1 - alpha_bar_t) * eps."
+"What does the DDPM neural network eps_theta(x_t, t) predict?","The Gaussian noise eps that was added to produce x_t, conditioned on timestep t."
+"Why must the denoiser take the timestep t as an input?","Because noise levels differ dramatically between t=1 (fine detail) and t=T (pure static)."
+"How does DDPM relate to Score Matching?","Predicting noise eps_theta is proportional to the negative score: eps_theta ~ -sqrt(1 - alpha_bar_t) * grad log p(x_t)."
+"Why are Diffusion Models slower at sampling than GANs or VAEs?","They require dozens to hundreds of sequential neural network evaluations to denoise x_T -> x_0."
+"How do DDIM and Latent Diffusion speed up sampling?","DDIM uses deterministic non-Markovian skips; Latent Diffusion (Stable Diffusion) runs diffusion in a compact VAE latent space."
+"What happens if beta_T is too small so alpha_bar_T >> 0?","x_T still retains signal from x_0, creating a mismatch when sampling starts from pure N(0, I)."
+"Compare VAE, GAN, and Diffusion on sample quality vs mode coverage vs speed.","VAEs: fast & good coverage, slightly blurry; GANs: fast & sharp, mode collapse risk; Diffusion: sharp & high coverage, slower sampling."
+"What is Classifier-Free Guidance (CFG)?","Blending conditional and unconditional noise predictions (eps_uncond + s * (eps_cond - eps_uncond)) to boost prompt adherence."

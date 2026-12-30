@@ -1,0 +1,11 @@
+question,answer
+"What does the derivative f'(x) represent geometrically?","The slope of the tangent line to f at x, measuring instantaneous rate of change."
+"What is the single-variable chain rule?","If y = f(g(x)), then dy/dx = f'(g(x)) * g'(x): multiply local sensitivities along the chain."
+"What is the derivative of sigmoid(z)?","sigmoid(z) * (1 - sigmoid(z)), which has a maximum value of 0.25 at z = 0."
+"Why does sigmoid cause vanishing gradients in deep networks?","Its derivative is <= 0.25 everywhere and near 0 when saturated, so multiplying across L layers shrinks gradients exponentially."
+"What is the derivative of ReLU(z) = max(0, z)?","1 for z > 0 and 0 for z < 0."
+"What is the 'dead ReLU' problem?","If a neuron's pre-activation z stays <= 0 for all inputs, its gradient is 0 and its weights never update."
+"What is the central finite-difference formula?","(f(x + eps) - f(x - eps)) / (2 * eps), which has O(eps^2) truncation error."
+"Why does choosing eps = 1e-16 break finite differences?","Floating-point catastrophic cancellation: x + eps rounds back to x or loses almost all significant digits."
+"How does backpropagation relate to the chain rule?","Backprop is reverse-mode automatic differentiation: it applies the chain rule from output loss backward to every weight."
+"Why do we test analytical gradients against finite differences?","To catch sign errors, missing chain terms, or wrong activation derivatives before training."

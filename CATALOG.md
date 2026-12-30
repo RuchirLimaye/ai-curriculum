@@ -1,6 +1,6 @@
-# AI Engineer Practice Workspace — Master Catalog (`00`–`17`)
+# AI Engineer Practice Workspace — Master Catalog (`00`–`20`)
 
-A single-file index of `/home/ruchir/Desktop/Practice` across all 18 chapters (`00`–`17`, with `16`–`17` as optional specializations), module implementations, unit tests, portfolio projects (`P01`–`P11`), learning management, and reference guides.
+A single-file index of `/home/ruchir/Desktop/Practice` across all 21 chapters (`00`–`20`, with `16`–`17` as optional specializations), runnable implementations, Quest lessons, unit tests, Arcade projects (`A1`–`A10`), portfolio specs (`P01`–`P11`), learning management, and reference guides.
 
 | # | Track | Modules / Guides | Key Focus |
 |---|---|---|---|
@@ -21,4 +21,7 @@ A single-file index of `/home/ruchir/Desktop/Practice` across all 18 chapters (`
 | 14 | [14-reference](14-reference/README.md) | 6 guides | Master Glossary, Formulas, Commands, Architecture Patterns, Reading List, Research Papers |
 | 15 | [15-speech-and-audio-ai](15-speech-and-audio-ai/README.md) | 6 (`01`–`06`) + MP | Audio Fundamentals, DSP/FFT/Mel, ASR/CTC/Whisper, TTS, VAD/Speaker, Real-Time Voice Agents |
 | 16 | [16-robotics-and-edge-ai](16-robotics-and-edge-ai/README.md) *(Opt. Spec.)* | 5 (`01`–`05`) + MP | Kinematics, ROS 2, RGB-D/LiDAR/SLAM, Motion Planning/Sim2Real, Industrial Control |
-| 17 | [17-specializations](17-specializations/README.md) *(Opt. Spec.)* | 4 (`01`–`04`) | Reinforcement Learning, Causal Inference, Graph ML, Recommender Systems |
+| 17 | [17-specializations](17-specializations/README.md) *(Opt. Spec.)* | 4 (`01`–`04`, RL = 6 quests + A7) | Reinforcement Learning, Causal Inference, Graph ML, Recommender Systems |
+| 18 | [18-nlp](18-nlp/README.md) | 6 (`01`–`06`) | Tokenization/BPE, Word2Vec, Contextual Search (A9), POS/NER, MT, BLEU/ROUGE |
+| 19 | [19-generative-models](19-generative-models/README.md) | 5 (`01`–`05`) | Generative Foundations, Autoencoders, VAEs (A6), GANs, Diffusion Models |
+| 20 | [20-ai-strategy-and-system-design](20-ai-strategy-and-system-design/README.md) | 7 (`01`–`07`) | AI Project Selection, Product Anatomy, Responsible AI, AI & Work, System Design, A/B Testing, Frontiers |

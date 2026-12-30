@@ -1,0 +1,11 @@
+question,answer
+"How many bytes per parameter does mixed-precision Adam require in standard DDP?","16 bytes: 2B BF16 weights + 2B BF16 gradients + 12B FP32 optimizer states (master weights, m, v)."
+"What does ZeRO-1 shard across GPUs?","Only the optimizer states (saving ~3x-4x memory with minimal extra communication)."
+"What does ZeRO-2 shard across GPUs?","Optimizer states and gradients."
+"What does ZeRO-3 (PyTorch FSDP) shard across GPUs?","Optimizer states, gradients, AND model weights—requiring AllGather before forward/backward and ReduceScatter after."
+"Why is Ring All-Reduce bandwidth-optimal for large models?","Each GPU sends/receives 2*(N-1)/N * M bytes total, independent of cluster size N."
+"When do you need Tensor Parallelism (TP) instead of just DDP/FSDP?","When a single layer's weights or activations exceed one GPU's memory, or to reduce single-batch inference latency across NVLink."
+"What is Pipeline Parallelism's main inefficiency?","Pipeline bubbles (idle time while waiting for micro-batches to fill/drain stages), mitigated by 1F1B scheduling."
+"Why must DDP broadcast rank 0's weights at initialization?","If ranks start with different random weights, averaging gradients will not keep them synchronized."
+"What is gradient bucketing in PyTorch DDP?","Grouping small parameter gradients into contiguous buffers so All-Reduce overlaps with backward computation."
+"What is 3D Parallelism?","Combining Data Parallelism (DP/FSDP), Tensor Parallelism (TP), and Pipeline Parallelism (PP) to train frontier LLMs across thousands of GPUs."

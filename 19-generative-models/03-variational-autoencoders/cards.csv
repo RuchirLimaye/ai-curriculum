@@ -1,0 +1,11 @@
+question,answer
+"Why does a plain autoencoder fail as a generative model?","Its latent space has no prior regularization, leaving unmapped holes where random samples decode to garbage."
+"What are the two terms of the VAE ELBO?","Reconstruction log-likelihood (accuracy) minus KL divergence between q(z|x) and the prior P(z) (smoothness)."
+"What is the gap between log P(x) and the ELBO?","D_KL(q(z|x) || P(z|x)), which is always >= 0."
+"Why do we need the reparameterization trick in VAEs?","Sampling z ~ N(mu, sigma^2) is non-differentiable; writing z = mu + sigma * eps moves randomness outside the gradient path."
+"What is posterior collapse in a VAE?","When KL drops to 0 (q(z|x) == N(0,I) for all x) and a strong decoder ignores the latent code z."
+"Why do VAEs tend to produce slightly blurry image reconstructions?","Gaussian pixel likelihood (MSE loss) averages over uncertain high-frequency details."
+"What does beta > 1 do in a beta-VAE?","It increases the KL penalty, encouraging more disentangled latent dimensions at the cost of blurrier reconstructions."
+"When is KL(N(mu, sigma^2) || N(0, I)) equal to zero?","Only when mu = 0 and sigma = 1 (log_var = 0) across all latent dimensions."
+"What makes a VAE latent space suitable for smooth interpolation (latent walks)?","The KL term packs encoder clouds densely around the origin N(0, I) without empty gaps."
+"What happens if you train a VAE with beta = 0?","The KL penalty vanishes and the VAE degenerates into a standard noisy autoencoder."

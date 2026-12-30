@@ -1,0 +1,6 @@
+question,answer
+"Why does 'ML Model != ML System'?","A production ML system also includes data pipelines, feature engineering, serving APIs, caching, monitoring, fallbacks, and retraining loops."
+"When do you use Data Parallelism vs. Model Parallelism?","Data Parallelism splits large datasets across identical model replicas; Model Parallelism splits a single huge model across multiple GPUs."
+"What are the 4 main cost-optimization levers for LLM systems?","1) Caching (exact/semantic), 2) Smaller/distilled models for easy queries, 3) Token/prompt size reduction, 4) Request batching."
+"What are the 3 classic challenges in Recommendation Systems?","Cold start problem (new users/items), feedback loops (echo chambers), and low-latency ranking at scale."
+"Why should retrieval, model inference, and API layers be modular?","Modularity lets you swap embedding models, update prompts, or scale GPU workers independently without rewriting the whole system."

@@ -1,0 +1,11 @@
+question,answer
+"What is the key difference between static and contextual word embeddings?","Static embeddings assign one fixed vector per word type; contextual embeddings compute a dynamic vector per token conditioned on its surrounding sentence."
+"How does self-attention create contextualized representations?","Each token computes attention weights against all other tokens via Query-Key dot products and takes a weighted sum of Value vectors."
+"Why do we divide QK^T by sqrt(d_k) in scaled dot-product attention?","To keep dot-product variance at 1 so softmax does not saturate into tiny gradients."
+"How do you turn token-level contextual embeddings into a single note/sentence vector?","By pooling across tokens—most commonly mean pooling (or using a special [CLS] token)."
+"Why does pre-normalizing document vectors speed up semantic search?","Cosine similarity reduces to a simple dot product (matrix-vector multiply) without recomputing norms at query time."
+"What happens if you replace self-attention weights with the identity matrix?","Each token attends only to itself, collapsing contextual embeddings back into static embeddings."
+"Why can mean pooling outperform max pooling for document retrieval?","Mean pooling aggregates signal from all tokens, whereas max pooling can be dominated by a single outlier feature."
+"What is polysemy, and why do static embeddings struggle with it?","A word having multiple meanings (e.g. 'bank'); static embeddings average all senses into one vector."
+"How does a bi-encoder (like Sentence-BERT) enable fast retrieval?","It encodes queries and documents independently so document vectors can be pre-indexed and searched via cosine similarity."
+"What is the time complexity of self-attention with respect to sequence length T?","O(T^2) because every token attends to every other token."

@@ -1,0 +1,11 @@
+question,answer
+"Why does naive Q-learning with a neural network often diverge?","Consecutive transitions are correlated and the Bellman target depends on the same rapidly changing weights (moving target)."
+"How does Experience Replay stabilize DQN?","It stores transitions in a buffer and samples random minibatches, breaking temporal correlation and improving data efficiency."
+"How does a Target Network stabilize DQN?","It freezes a copy of Q-weights theta^- for C steps so the Bellman target r + gamma * max Q_{theta-}(s', a') stays stationary."
+"What is the Deadly Triad in Reinforcement Learning?","Combining function approximation, bootstrapping, and off-policy learning—which can cause value estimates to diverge."
+"Why does DQN often use Huber (SmoothL1) loss instead of MSE?","Huber loss grows linearly for large TD errors, preventing exploding gradients from outlier rewards."
+"What is Double DQN?","Using the online network to select the best next action and the target network to evaluate it, reducing maximization bias."
+"What is Dueling DQN?","Splitting Q(s, a) into a state-value stream V(s) and an advantage stream A(s, a) so V(s) updates even when actions don't matter."
+"Why do we multiply the future Q-value by (1 - done)?","Terminal states have zero future return, so bootstrapping past an episode end would corrupt the target."
+"Why is DQN limited to discrete action spaces?","Because computing max_a Q(s, a) requires enumerating all actions (infeasible for continuous actions)."
+"What is Polyak (soft) target updating?","Updating target weights slowly every step: theta^- <- tau * theta + (1 - tau) * theta^-."

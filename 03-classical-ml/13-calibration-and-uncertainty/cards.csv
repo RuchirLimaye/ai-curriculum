@@ -1,0 +1,11 @@
+question,answer
+"What does it mean for a binary classifier to be well-calibrated?","Among all samples predicted with probability q, the true positive fraction is approximately q."
+"Why can a model have high ROC-AUC yet poor calibration?","ROC-AUC only depends on rank ordering of scores, which is invariant to monotonic distortions that ruin probability calibration."
+"Why is Gaussian Naive Bayes often overconfident?","Its conditional independence assumption double-counts correlated features, pushing predicted probabilities toward 0 and 1."
+"What is the Brier Score?","The mean squared error between predicted probabilities and binary {0, 1} labels; it is a strictly proper scoring rule."
+"What is Expected Calibration Error (ECE)?","The sample-weighted average of |accuracy - confidence| across probability bins."
+"What is a Reliability Diagram?","A plot of empirical positive fraction vs. mean predicted probability per bin; perfect calibration lies on the y = x diagonal."
+"How does Platt Scaling (sigmoid) calibrate a model?","It fits a 2-parameter logistic sigmoid sigma(a*z + b) on top of the model's uncalibrated scores."
+"When should you prefer Platt Scaling over Isotonic Regression?","When the calibration set is small (<1000 samples), because isotonic regression can overfit."
+"Why must calibration be fit on a separate held-out split or via cross-validation?","Fitting a calibrator on the base model's training predictions overfits to in-sample confidence."
+"What is a Proper Scoring Rule?","A loss function (like Log-Loss or Brier Score) uniquely minimized when predicted probabilities equal the true conditional probabilities."

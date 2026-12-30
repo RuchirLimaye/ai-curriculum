@@ -1,0 +1,11 @@
+question,answer
+"What is the Bias-Variance Decomposition of MSE?","MSE(theta_hat) = Bias(theta_hat)^2 + Var(theta_hat)."
+"What does an unbiased estimator satisfy?","E[theta_hat] = theta: on average across repeated samples, it hits the true parameter."
+"Why do we divide sample variance by (n - 1) instead of n (Bessel's correction)?","Using the sample mean uses up 1 degree of freedom, so dividing by n systematically underestimates true variance."
+"What is a p-value?","The probability of observing a test statistic at least as extreme as yours assuming the null hypothesis H_0 is true."
+"What is p-hacking / the multiple comparisons problem?","Testing many hypotheses at alpha=0.05 without correction guarantees false positives (e.g., 1 - 0.95^20 = 64% chance across 20 tests)."
+"What is the difference between MLE and MAP estimation?","MLE maximizes P(D | theta); MAP maximizes P(D | theta) * P(theta), adding a prior over parameters."
+"How does MAP with a Gaussian prior relate to L2 regularization (Ridge)?","Taking -log of a Gaussian prior N(0, tau^2 I) adds a quadratic penalty lambda ||w||_2^2 to the loss."
+"What does the Central Limit Theorem (CLT) state?","The mean of n i.i.d. samples with finite variance approaches a Normal distribution as n grows, regardless of the original shape."
+"How does a Bootstrap confidence interval work?","Resample the observed dataset with replacement B times, compute the statistic on each, and take the alpha/2 and 1-alpha/2 percentiles."
+"How do overfitting and underfitting map to bias and variance?","Underfitting = high bias, low variance; overfitting = low bias, high variance."

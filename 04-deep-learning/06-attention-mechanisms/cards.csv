@@ -1,0 +1,11 @@
+question,answer
+"What are Query, Key, and Value in attention?","Query = what I am looking for; Key = what I advertise/contain; Value = the information I pass along if selected."
+"Why do we divide Q K^T by sqrt(d_k)?","When Q and K have unit variance, Q K^T has variance d_k; dividing by sqrt(d_k) keeps variance at 1 so softmax doesn't saturate."
+"What happens if you omit sqrt(d_k) scaling for large d_k?","Dot products have large magnitudes, pushing softmax toward a one-hot spike with near-zero gradients."
+"How does causal masking work in decoder-only LLMs?","Adding -inf to the upper triangle (j > i) of attention scores forces softmax weights for future tokens to 0."
+"Why use Multi-Head Attention instead of a single large head?","Multiple heads let the model attend to different subspaces (syntax, coreference, local position) in parallel."
+"What is the time and memory complexity of standard self-attention?","O(T^2 * d) compute and O(T^2) memory for the attention weight matrix."
+"How does FlashAttention reduce attention memory from O(T^2) to O(T)?","It tiles Q, K, V in fast GPU SRAM using online softmax without materializing the full T x T matrix in HBM."
+"What is the difference between self-attention and cross-attention?","Self-attention computes Q, K, V from the same sequence; cross-attention takes Q from the decoder and K, V from the encoder."
+"What is the path length between any two tokens in self-attention?","O(1), enabling direct long-range dependency modeling and full sequence parallelization."
+"Why does PyTorch's F.scaled_dot_product_attention matter in production?","It automatically dispatches to fused FlashAttention / memory-efficient kernels on supported hardware."

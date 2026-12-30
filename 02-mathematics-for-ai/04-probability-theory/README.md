@@ -1,14 +1,15 @@
-# 04 - Probability Theory
+# 04 — Probability Theory ("The Uncertainty Engine")
 
-> **Prerequisites:** [01-foundations/04-python-programming](../../01-foundations/04-python-programming/notes.md)
+**Start here:** [lesson.md](lesson.md)
 
-## Assets
-- [notes.md](notes.md) — Formal theory, derivations, and engineering applications
-- [cheatsheet.md](cheatsheet.md) — Quick reference formulas & patterns
-- [worked-examples.md](worked-examples.md) — Step-by-step numerical examples
-- [worksheet.md](worksheet.md) — Conceptual, mathematical, and coding exercises
-- [solutions.md](solutions.md) — Complete worked solutions
-- [resources.md](resources.md) — Textbooks and authoritative references
-- `code/` — Pure-Python `fundamentals.py`, `implementation.py`, `experiments.py`
-- `tests/` — Unit tests (`python3 -m unittest discover -s tests`)
-- `labs/`, `assignments/`, `mini-project/`
+## Quick files
+- [lesson.md](lesson.md) — 10-section Quest lesson (Hook → Toy → Unplugged → Scratch → SciPy → Break It → Math → Recall)
+- [src/scratch.py](src/scratch.py) — Bayes update, Gaussian PDF, expectation/variance, and coin-bias grid
+- [src/real_tool.py](src/real_tool.py) — SciPy comparison + Bayesian updating plotter (`assets/bayesian_updating.png`)
+- [tests/test_quest.py](tests/test_quest.py) — Axiom & SciPy agreement tests
+- [boss-fight/README.md](boss-fight/README.md) — Arcade A1: Guess My Number Bayesian Bot
+- [cards.csv](cards.csv) — 10 Anki recall cards
+
+## Legacy Reference Assets
+- [notes.md](notes.md), [cheatsheet.md](cheatsheet.md), [worked-examples.md](worked-examples.md), [worksheet.md](worksheet.md), [solutions.md](solutions.md), [resources.md](resources.md)
+- `code/`, `labs/`, `assignments/`, `mini-project/`

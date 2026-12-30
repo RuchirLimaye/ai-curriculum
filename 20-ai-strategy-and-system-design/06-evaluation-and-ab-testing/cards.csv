@@ -1,0 +1,6 @@
+question,answer
+"Why do offline metrics (AUC, ROUGE) not guarantee online A/B test wins?","Offline evals cannot capture real user behavior, latency sensitivity, UI friction, or feedback loops."
+"How does required A/B test sample size scale with the Minimum Detectable Effect (MDE)?","Inversely with MDE squared (1 / MDE^2): halving the effect size requires 4x as many users."
+"What is Sample Ratio Mismatch (SRM)?","When observed traffic split (e.g., 51.5% vs 48.5%) significantly deviates from the intended split (50/50), indicating broken randomization or logging."
+"What is 'peeking' in A/B testing and why is it dangerous?","Checking p-values repeatedly and stopping early inflates the false-positive rate far above alpha = 0.05."
+"In a two-proportion z-test, why do we use the pooled proportion under H0?","Under the null hypothesis p_A = p_B, the best estimate of the shared variance is the pooled conversion rate (c_A + c_B)/(n_A + n_B)."

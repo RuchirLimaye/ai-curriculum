@@ -1,0 +1,11 @@
+question,answer
+"What does Hoeffding's Inequality bound?","The probability that the empirical risk R_hat_n(h) deviates from true risk R(h) by more than epsilon: <= 2 * exp(-2 n epsilon^2)."
+"How does the generalization error bound scale with sample size n?","As O(1 / sqrt(n)), so halving the error bar requires 4x as many samples."
+"Why does testing M hypotheses weaken the Hoeffding bound?","By the union bound, the failure probability scales by M, adding a sqrt(ln(M)) factor."
+"What is the VC Dimension of a hypothesis class?","The maximum number of points that the hypothesis class can shatter (label in all 2^d ways)."
+"What is the Bias-Variance decomposition of MSE?","Total MSE = Bias^2 + Variance + Irreducible Noise (sigma^2)."
+"What is High Bias?","Systematic error from overly simple model assumptions (underfitting)."
+"What is High Variance?","Sensitivity to small fluctuations in the training set (overfitting)."
+"Why does Bagging (Random Forest) primarily reduce Variance?","Averaging B weakly correlated trees reduces variance without increasing bias."
+"What is Structural Risk Minimization (SRM)?","Minimizing empirical risk plus a complexity penalty (e.g. L2/L1 norm or VC penalty)."
+"What is PAC (Probably Approximately Correct) learning?","A framework requiring an algorithm to find a hypothesis with error <= epsilon with probability >= 1 - delta in polynomial samples."

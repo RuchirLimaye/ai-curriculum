@@ -1,0 +1,9 @@
+question,answer
+"What is the #1 rule before choosing RAG or Fine-Tuning?","Always establish a strong prompting baseline first (instructions, constraints, few-shot examples)."
+"When should you choose RAG over Fine-Tuning?","When the model needs fresh, private, updatable, or citable external facts."
+"When should you choose Fine-Tuning over RAG?","When you need consistent style/tone, specialized domain format, or to distill a large prompt into a smaller, faster model."
+"When do you combine RAG and Fine-Tuning?","When the system needs both up-to-date retrieved knowledge (RAG) and strict domain reasoning/formatting (Fine-Tuning)."
+"What are the 4 rungs of the Prompt Olympics ladder?","1) Role + Task, 2) Constraints + Output Format, 3) Few-Shot Examples, 4) Step-by-step Decomposition."
+"Why is Fine-Tuning a poor fit for rapidly changing facts?","Facts are baked into weights and go stale immediately, whereas RAG updates by simply re-indexing documents."
+"What is In-Context Learning?","Providing input-output examples directly in the prompt so the LLM adapts without updating any model weights."
+"Why do structured output constraints matter in production GenAI?","Downstream parsers and APIs require deterministic schemas (like JSON) rather than free-form prose."

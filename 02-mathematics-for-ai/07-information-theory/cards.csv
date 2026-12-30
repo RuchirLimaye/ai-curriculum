@@ -1,0 +1,11 @@
+question,answer
+"What does Shannon Entropy H(P) measure?","The average surprise or uncertainty of a distribution: H(P) = -sum p(x) log p(x)."
+"When is Shannon Entropy maximized for N outcomes?","When the distribution is uniform (all p_i = 1/N), giving H(P) = log(N)."
+"What is Cross-Entropy H(P, Q)?","The average code length using code Q when the true distribution is P: -sum p(x) log q(x)."
+"How are Cross-Entropy, Entropy, and KL Divergence related?","H(P, Q) = H(P) + D_KL(P || Q). Since H(P) is constant wrt Q, minimizing Cross-Entropy minimizes KL Divergence."
+"What is Gibbs' Inequality?","D_KL(P || Q) >= 0 for all distributions P and Q, with equality if and only if P = Q."
+"Why is KL Divergence not a true distance metric?","It is asymmetric: D_KL(P || Q) != D_KL(Q || P), and it violates the triangle inequality."
+"What is the difference between Forward KL D(P||Q) and Reverse KL D(Q||P)?","Forward KL is mode-covering (penalizes Q=0 where P>0); Reverse KL is mode-seeking (locks onto a single mode of P)."
+"What is the gradient of Softmax + Cross-Entropy loss wrt logits z?","Simply (probs - y_onehot), which is bounded and never saturates!"
+"What does Jensen's Inequality state for a convex function f?","f(E[X]) <= E[f(X)]; for concave log, E[log X] <= log E[X], which is used to derive the VAE ELBO."
+"Why do classifiers use Cross-Entropy instead of MSE?","Cross-Entropy pairs with Softmax to give clean, non-vanishing gradients proportional to (p_hat - y)."

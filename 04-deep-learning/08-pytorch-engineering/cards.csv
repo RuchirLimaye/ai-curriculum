@@ -1,0 +1,11 @@
+question,answer
+"Why does gradient accumulation over K micro-batches require dividing each micro-batch loss by K?","Because PyTorch .backward() sums into .grad; dividing by K computes the exact mean gradient of the full effective batch."
+"What is the difference between FP16 and BF16 in mixed-precision training?","BF16 keeps FP32's 8-bit exponent (same dynamic range, no GradScaler needed), while FP16 has a 5-bit exponent and risks underflow."
+"Why does FP16 AMP use GradScaler?","It multiplies loss by a large scale factor before .backward() so tiny gradients don't underflow to zero in FP16, then unscales before opt.step()."
+"Why does global norm gradient clipping preserve the update direction?","It scales all parameter gradients by the same scalar (max_norm / total_norm) rather than clipping coordinates independently."
+"What does torch.compile do to a PyTorch model?","It traces the computation graph and fuses operations into optimized kernels (e.g., Triton), reducing GPU memory traffic."
+"When should you use opt.zero_grad(set_to_none=True)?","Always in training loops: setting .grad to None avoids memset overhead and frees memory faster than zeroing in-place."
+"What is activation checkpointing (gradient checkpointing)?","Trading extra forward compute for memory by discarding intermediate activations and recomputing them during backward."
+"Why do DataLoader(pin_memory=True, num_workers>0) matter?","Pinned host memory enables fast async CPU->GPU DMA transfers while worker processes prepare the next batch in parallel."
+"What happens if you forget model.eval() and torch.no_grad() during validation?","Dropout stays active, BatchNorm updates running stats, and autograd builds a wasted computation graph eating VRAM."
+"What is the purpose of torch.cuda.amp.autocast?","It automatically casts eligible ops (matmul, conv) to FP16/BF16 while keeping sensitive ops (softmax, norm, loss) in FP32."

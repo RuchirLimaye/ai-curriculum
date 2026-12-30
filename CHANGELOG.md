@@ -2,6 +2,16 @@
 
 All notable structural and curriculum changes to the `Practice` AI Engineering workspace are documented here.
 
+## [2.2.0] - 2026-12-30 — Full Quest Curriculum Build (Phases 2–7 & Side-Quests)
+
+### Added
+- **Phase 2 (`02-mathematics-for-ai/`):** Upgraded all 7 remaining modules (`01`–`05`, `07`, `08`) with Quest lessons, plots, tests, boss fights, and Arcade A1.
+- **Phase 3 (`03-classical-ml/`):** Upgraded all 12 remaining modules (`01`, `03`–`13`) including k-NN, Naive Bayes, SVM, Gradient Boosting, NYC Taxi data, and Arcade A3.
+- **Phase 4 (`04-deep-learning/`):** Upgraded all 9 remaining modules (`02`–`10`) including micrograd backprop, CNNs (Arcade A4), attention heatmaps, Tiny GPT (Arcade A5), DDP/ZeRO, and INT8 quantization.
+- **Phase 5:** New chapters `18-nlp/` (6 lessons + A9), `19-generative-models/` (5 lessons + A6), and upgraded `17-specializations/01-reinforcement-learning/` (6 lessons + A7).
+- **Phases 6–7:** `00-overview/00-start-here-ai-for-everyone/`, `06-genai-llm/00` & `07-alignment-and-rlhf/` + enriched `01/04/06`, `08-computer-vision/13-capstone-busbar-counter/` (Arcade A10) + enriched `01/02/04`, and `20-ai-strategy-and-system-design/` (7 lessons).
+- **Side-Quests & Arcade:** `01-foundations/04-python-programming/dojo/` (7 belts), `01-foundations/07-c-for-ai-engineers/`, `05-data-engineering/09-sql-server-mastery/` (Arcade A8), and `12-projects/arcade/`.
+
 ## [2.1.0] - 2026-12-30 — Phase 0 Housekeeping & Phase 1 Playful Quest Pilots
 
 ### Added

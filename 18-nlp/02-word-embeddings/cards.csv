@@ -1,0 +1,11 @@
+question,answer
+"What is the distributional hypothesis (Firth 1957)?","Words that occur in similar contexts tend to have similar meanings."
+"Why do one-hot vectors fail to capture word similarity?","Every pair of distinct one-hot vectors is orthogonal (dot product = 0)."
+"What is the difference between CBOW and Skip-gram?","CBOW predicts the center word from surrounding context; Skip-gram predicts context words from the center word."
+"Why is full softmax over vocabulary expensive in Word2Vec?","Computing the denominator requires summing exp(u_w . v_c) over all |V| words at every training step."
+"How does Negative Sampling fix the softmax bottleneck?","It turns |V|-way classification into binary logistic regression distinguishing 1 true context word from k sampled noise words."
+"Why does Word2Vec sample negative words proportional to freq^(3/4)?","Raising frequency to 0.75 boosts rare words so they are sampled more often than under raw unigram frequency."
+"What does PPMI stand for and why clamp at 0?","Positive Pointwise Mutual Information; negative PMI estimates from small corpora are noisy and unreliable."
+"Why does cosine similarity beat Euclidean distance for word embeddings?","Cosine similarity is invariant to vector magnitude (which correlates with word frequency) and measures directional alignment."
+"How do word analogies work geometrically?","Semantic relationships (e.g. gender or capital-of) correspond to consistent offset vectors: v_king - v_man + v_woman ~ v_queen."
+"What is the biggest limitation of static Word2Vec embeddings?","Each word gets one single vector regardless of context, conflating polysemous meanings like 'river bank' vs 'bank account'."

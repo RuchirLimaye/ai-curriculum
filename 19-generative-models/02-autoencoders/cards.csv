@@ -1,0 +1,11 @@
+question,answer
+"What is the goal of an Autoencoder?","Compress input x into a lower-dimensional latent code z via an encoder, then reconstruct x_hat ~ x via a decoder."
+"Why is a linear autoencoder with MSE loss related to PCA?","Its optimal weight subspace spans the exact same top-d principal components as PCA."
+"What is the 'identity trap' in an overcomplete autoencoder?","If latent dim >= input dim without regularization or noise, the network can just copy input to output without learning structure."
+"How does a Denoising Autoencoder (DAE) prevent the identity trap?","It feeds corrupted input x_tilde = x + noise and trains to reconstruct the clean x."
+"Why can't a vanilla autoencoder reliably generate new images by sampling z ~ N(0, I)?","Its latent space is unconstrained and has unmapped 'holes' where the decoder produces garbage."
+"What happens if the bottleneck dimension is too small?","Underfitting: reconstructions become overly blurry averages because key variations cannot fit through the bottleneck."
+"How does a Denoising Autoencoder relate to score matching?","The residual (r(x_tilde) - x_tilde) estimates sigma^2 * grad_x log P(x), pointing back toward the data manifold."
+"Why is an autoencoder called self-supervised?","It uses the input x itself as its own target label, requiring zero human annotations."
+"What loss functions are commonly used for autoencoder reconstruction?","MSE for continuous/normalized features, or Binary Cross-Entropy for pixel probabilities in [0, 1]."
+"What is a sparse autoencoder?","An autoencoder that adds an L1 or KL sparsity penalty on hidden activations instead of shrinking the physical bottleneck width."

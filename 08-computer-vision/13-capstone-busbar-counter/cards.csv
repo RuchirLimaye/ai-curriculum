@@ -1,0 +1,7 @@
+question,answer
+"Why build a classical CV baseline before training YOLO on the Busbar Counter?","A classical baseline (1D projection + adaptive threshold) is fast, interpretable, needs zero labels, and sets a strong benchmark to beat."
+"Why does averaging along the busbar axis (1D projection) reduce sensor noise?","Averaging H independent noisy pixels along each column reduces noise standard deviation by sqrt(H) while preserving bar signal."
+"Why use an adaptive threshold instead of a hardcoded pixel value like 128?","Factory lighting varies; adaptive thresholding scales with each frame's intensity distribution."
+"What is the purpose of min_bar_width filtering in run-length counting?","It rejects narrow 1-2 pixel noise spikes from being counted as real busbars."
+"What metrics should be tracked for a counting system like Busbar Counter?","Exact Count Accuracy (fraction with |pred - true| == 0) and Mean Absolute Error (MAE)."
+"When should you upgrade from 1D projection to an object detector like YOLO?","When busbars are heavily rotated, occluded, bent, or overlapping so 1D projection smears bars together."

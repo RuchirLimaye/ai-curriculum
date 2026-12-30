@@ -1,0 +1,11 @@
+question,answer
+"What is the difference between V^pi(s) and Q^pi(s, a)?","V^pi(s) is expected return starting from state s under pi; Q^pi(s, a) is expected return after taking action a in state s then following pi."
+"How are V^pi(s) and Q^pi(s, a) related?","V^pi(s) = sum_a pi(a|s) * Q^pi(s, a)."
+"What is the Bellman Optimality Equation for V*(s)?","V*(s) = max_a sum_{s'} P(s'|s,a) [R(s,a,s') + gamma * V*(s')]."
+"How does Bellman Optimality differ from Bellman Expectation?","Bellman Expectation averages over actions according to pi; Bellman Optimality takes max over actions."
+"Why is Value Iteration guaranteed to converge when gamma < 1?","The Bellman optimality operator is a gamma-contraction in L_inf norm, so by Banach's fixed-point theorem it has a unique fixed point V*."
+"What are the two alternating steps of Policy Iteration?","Policy Evaluation (compute V^pi) and Policy Improvement (act greedily w.r.t. V^pi)."
+"What is the main requirement—and limitation—of Dynamic Programming in RL?","DP requires full knowledge of transition dynamics P(s'|s,a) and rewards R, and scales poorly to huge state spaces."
+"What happens when you extract a policy after only 1 Value Iteration sweep?","Only states 1 step away from reward know the right action; distant states have zero/stale values."
+"How does stochasticity (slippery floor) near a negative cliff affect V*(s)?","The optimal policy takes a safer detour away from the cliff edge to avoid accidental slips."
+"Why do we move from DP to TD / Q-learning?","In real environments, we don't have the transition model P(s'|s,a) and must learn from sampled experience."

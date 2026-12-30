@@ -1,0 +1,11 @@
+question,answer
+"What does Principal Component Analysis (PCA) maximize?","The variance of the projected data (equivalently, it minimizes L2 reconstruction error)."
+"Why must data be centered before computing PCA?","Without subtracting the mean, the first component points toward the data centroid rather than the direction of maximum spread."
+"Why should features with different units be standardized before PCA?","PCA is scale-sensitive; a feature with 1000x larger numerical variance will dominate PC1."
+"How do you compute PCA without explicitly forming X^T X?","Via Singular Value Decomposition (SVD) of the centered matrix X_c = U S V^T."
+"What is Explained Variance Ratio for component k?","lambda_k / sum_j(lambda_j), the fraction of total dataset variance captured by the k-th principal component."
+"How does t-SNE differ from PCA?","t-SNE is a non-linear embedding that preserves local pairwise similarities using t-distributions, whereas PCA is linear."
+"Why shouldn't you run PCA on the combined train+test set before splitting?","Test-set mean and covariance leak into the projection axes."
+"Why can't standard t-SNE easily transform a brand-new test point?","t-SNE optimizes point coordinates directly (non-parametric) rather than learning a projection matrix."
+"What does UMAP improve over t-SNE?","UMAP is typically faster on large datasets and preserves more global manifold structure."
+"When can PCA hurt a downstream supervised classifier?","When the class-separating signal lives in low-variance directions that PCA discards."

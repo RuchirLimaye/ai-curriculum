@@ -1,0 +1,11 @@
+question,answer
+"What is Tom Mitchell's formal definition of Machine Learning?","A program learns from experience E with respect to task T and performance P if its performance on T, measured by P, improves with E."
+"What is the difference between Supervised, Unsupervised, and Reinforcement Learning?","Supervised uses labeled (x, y) pairs; Unsupervised finds structure in unlabeled x; Reinforcement learns via environment rewards."
+"What is Empirical Risk Minimization (ERM)?","Minimizing average loss on a finite training sample because the true data-generating distribution is unknown."
+"What is Overfitting?","When a model memorizes training noise and achieves low training error but high test error."
+"What is Underfitting?","When a model is too simple to capture the underlying pattern, causing high error on both training and test sets."
+"What are the three components of the MSE Bias-Variance decomposition?","Bias^2 (systematic error from wrong assumptions), Variance (sensitivity to training set fluctuations), and Irreducible Noise."
+"Why does training error alone never prove a model generalizes?","A high-capacity model can memorize random noise or shuffled labels and still reach near-zero training error."
+"Why must train-test splitting happen before scaling or feature selection?","Computing statistics on the full dataset leaks test-set information into training and inflates offline metrics."
+"What happens to Bias and Variance as polynomial degree increases?","Bias decreases while Variance increases, producing a U-shaped test error curve."
+"Why is evaluation considered as important as training?","Without an uncontaminated held-out test set and the right metric, you cannot tell real generalization from memorization."

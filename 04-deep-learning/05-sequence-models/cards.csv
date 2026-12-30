@@ -1,0 +1,11 @@
+question,answer
+"Why do vanilla RNNs fail on long-range dependencies?","Backpropagation through time multiplies the recurrent weight matrix W_hh repeatedly, causing gradients to vanish or explode exponentially."
+"What is the sequential bottleneck of RNNs/LSTMs?","Hidden state h_t depends on h_{t-1}, forcing O(T) sequential steps and preventing parallelization across timesteps during training."
+"What are the three gates in an LSTM cell?","Forget gate (f_t), Input gate (i_t), and Output gate (o_t), plus the candidate cell state (g_t / c_tilde)."
+"How does the LSTM cell state c_t solve vanishing gradients?","c_t = f_t * c_{t-1} + i_t * g_t creates an additive highway; when f_t is near 1, gradients flow backward without shrinking."
+"How does a GRU differ from an LSTM?","GRU merges the cell and hidden states and uses 2 gates (reset and update) instead of 3, reducing parameters."
+"What is gradient clipping and why is it standard when training RNNs?","Capping ||grad|| at a threshold prevents sudden exploding-gradient spikes during BPTT."
+"What is the path length between token 1 and token T in an RNN vs a Transformer?","O(T) in an RNN vs O(1) in a Transformer (direct self-attention)."
+"Why does PyTorch pack 4 LSTM weight matrices into shape (4*H, D)?","Combining i, f, g, o into a single matrix multiply improves GPU tensor-core utilization."
+"What is truncated BPTT?","Splitting a long sequence into fixed chunks (e.g., 35 steps) and detaching hidden states between chunks to bound memory and compute."
+"When might a GRU/RNN still be preferred over a Transformer?","Tiny streaming/edge workloads with O(1) per-step state memory and strict latency budgets."

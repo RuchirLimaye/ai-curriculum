@@ -1,0 +1,11 @@
+question,answer
+"What is the difference between POS tagging and NER?","POS tagging assigns grammatical categories (NOUN, VERB) to every token; NER finds and classifies named entities (PER, ORG, LOC)."
+"What do B, I, and O stand for in BIO tagging?","Beginning of an entity, Inside an entity, and Outside any entity."
+"Why is BIO tagging needed for NER?","Entities like 'New York City' span multiple tokens, so BIO marks where each entity starts and ends."
+"Why is token-level accuracy misleading for NER?","Most tokens in text are 'O', so predicting 'O' everywhere yields high token accuracy but 0.0 entity F1."
+"How is entity-level Span F1 scored?","A predicted span counts as a true positive only if both its exact token boundaries and entity type match ground truth."
+"Why does a BiLSTM outperform a unidirectional LSTM on sequence labeling?","A BiLSTM reads both left and right context before classifying each token."
+"What does the Viterbi algorithm compute?","The globally highest-scoring tag sequence over a sentence in O(T * |Y|^2) time using dynamic programming."
+"Why add a CRF layer on top of a BiLSTM?","To learn tag-to-tag transition scores and prevent illegal BIO transitions like O -> I-PER."
+"How do you handle two adjacent entities of the same type in BIO format?","The second entity starts with B-TYPE (e.g. B-PER B-PER), signaling a new span boundary."
+"What happens when a sequence tagger encounters an unseen word at test time?","It relies on <UNK> embeddings, subword/character features, and surrounding context words."

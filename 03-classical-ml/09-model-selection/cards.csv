@@ -1,0 +1,11 @@
+question,answer
+"What is the difference between Parameters and Hyperparameters?","Parameters (e.g., weights w) are learned from data during training; hyperparameters (e.g., alpha, max_depth) are set before training."
+"Why is K-Fold Cross-Validation more reliable than a single train/val split?","Every sample is evaluated once as validation, reducing variance in the performance estimate."
+"When should you use StratifiedKFold instead of KFold?","On classification tasks (especially imbalanced ones) to preserve class ratios in every fold."
+"Why must StandardScaler be inside the Pipeline passed to GridSearchCV?","Scaling before CV leaks validation-fold mean and variance into the training folds."
+"Why does Random Search often outperform Grid Search in 3+ hyperparameter dimensions?","When only a few hyperparameters matter, random sampling tests far more unique values of the important ones for the same budget."
+"What is Bayesian Optimization for hyperparameter tuning?","A sequential search that fits a surrogate model of validation score vs. hyperparameters to choose promising next trials."
+"What is Overfitting to the Validation Set?","Repeatedly tuning hyperparameters against the same validation score until you fit validation noise instead of true generalization."
+"Why do we still keep a final held-out Test Set after Cross-Validation?","CV selection introduces slight optimistic bias; a final untouched test set gives an unbiased estimate."
+"Why should you never use shuffled KFold on time-series data?","Shuffling lets future observations train a model evaluated on the past (temporal leakage)."
+"What is Nested Cross-Validation used for?","Unbiased performance estimation of a model-selection procedure (inner loop tunes hyperparameters, outer loop evaluates)."

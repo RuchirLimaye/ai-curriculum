@@ -1,0 +1,11 @@
+question,answer
+"How do Policy Gradient methods differ from Value-based methods like DQN?","Policy Gradients directly parameterize and optimize pi_theta(a|s), naturally handling continuous actions and stochastic policies."
+"What is the Policy Gradient Theorem (REINFORCE)?","grad J(theta) = E[sum_t grad log pi_theta(a_t | s_t) * (G_t - b(s_t))]."
+"Why does subtracting a state-dependent baseline b(s) reduce variance without adding bias?","Because E_{a ~ pi}[grad log pi(a|s) * b(s)] = b(s) * grad(sum_a pi(a|s)) = b(s) * grad(1) = 0."
+"What is the Advantage function A(s, a)?","A(s, a) = Q(s, a) - V(s), measuring how much better action a is than the average action in state s."
+"What is the probability ratio r_t(theta) in PPO?","r_t(theta) = pi_theta(a_t | s_t) / pi_{theta_old}(a_t | s_t)."
+"Why does PPO clip r_t(theta) to [1 - eps, 1 + eps]?","To prevent destructively large policy updates in a single step, approximating a trust-region constraint."
+"How does Actor-Critic differ from pure REINFORCE?","Actor-Critic uses a learned Critic V(s) for bootstrapping / low-variance advantage estimation instead of full Monte Carlo returns."
+"In RLHF, what are the three main stages?","1) Supervised Fine-Tuning (SFT), 2) Reward Model training on human preferences, 3) RL optimization (PPO/GRPO) against the Reward Model."
+"Why does RLHF include a KL penalty beta * KL(pi_theta || pi_ref)?","To prevent the policy from 'reward hacking' the imperfect Reward Model and losing language fluency."
+"What happens if you run REINFORCE without a baseline when all rewards are positive?","Every sampled action gets reinforced proportionally to return, causing huge gradient variance and slow learning."

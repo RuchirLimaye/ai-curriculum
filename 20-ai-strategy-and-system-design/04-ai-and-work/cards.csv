@@ -1,0 +1,4 @@
+question,answer
+"Why is it more accurate to analyze AI impact at the task level rather than job level?","Most jobs consist of many tasks; AI automates or accelerates specific tasks (e.g., drafting, triage) while humans handle judgment and stakeholder communication."
+"Why should organizations start AI transformation with small pilot projects?","Fast, measurable wins build organizational trust and momentum before committing to multi-year infrastructure investments."
+"What is the difference between a Data Engineer and an ML Engineer?","Data Engineers build reliable ingestion, storage, and quality pipelines; ML Engineers train, evaluate, and serve models/LLM systems."

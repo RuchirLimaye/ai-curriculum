@@ -1,0 +1,7 @@
+question,answer
+"What is the formula for Intersection over Union (IoU)?","Area(A intersect B) / Area(A union B), ranging from 0 (disjoint) to 1 (identical)."
+"How does Non-Maximum Suppression (NMS) work?","Sort detections by confidence descending, keep the highest-scoring box, suppress any remaining box with IoU > threshold, and repeat."
+"What is the main difference between Faster R-CNN (two-stage) and YOLO (one-stage)?","Faster R-CNN uses a Region Proposal Network then refines RoIs (higher accuracy, slower); YOLO predicts boxes and classes in a single dense pass (real-time)."
+"Why does DETR not require Non-Maximum Suppression?","DETR uses set-based Hungarian bipartite matching during training, teaching object queries to emit one unique prediction per object."
+"What problem does Focal Loss solve in single-stage detectors?","Extreme foreground-background class imbalance: (1 - p_t)^gamma down-weights easy background negatives so hard objects dominate gradients."
+"What does Focal Loss reduce to when gamma = 0 and alpha = 1?","Standard Binary Cross-Entropy (BCE) loss."

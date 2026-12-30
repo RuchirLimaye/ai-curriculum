@@ -1,0 +1,11 @@
+question,answer
+"Why does Linear Regression fail for binary classification?","Its output is unbounded (-inf, +inf), cannot represent probabilities in [0, 1], and is distorted by outliers."
+"What does Logistic Regression model as a linear function of x?","The log-odds (logit): log(p / (1 - p)) = w^T x + b."
+"What is the gradient of binary cross-entropy loss with respect to w?","(1/n) * X^T (p_hat - y), identical in form to linear regression's residual gradient."
+"Why is Feature Scaling critical for k-NN and SVM?","k-NN uses Euclidean distances and SVM maximizes geometric margin; large-scale features dominate both."
+"What is the 'naive' assumption in Naive Bayes?","All features are conditionally independent given the class label: P(x | y) = prod_j P(x_j | y)."
+"Why does Naive Bayes sum log-probabilities in practice?","Multiplying many small probabilities causes floating-point underflow; logs turn products into numerically stable sums."
+"Why does k-NN suffer from the Curse of Dimensionality?","In high dimensions, distances between nearest and farthest points become nearly equal, making neighborhoods meaningless."
+"What are Support Vectors in an SVM?","The training points closest to the decision boundary that sit on or inside the margin and determine w and b."
+"What does the hyperparameter C control in Soft-Margin SVM?","The tradeoff between maximizing margin width (small C) and penalizing margin violations (large C)."
+"What is the Kernel Trick in SVM?","Computing dot products in a high-dimensional feature space via K(x_i, x_j) without explicitly transforming the vectors."

@@ -1,0 +1,5 @@
+question,answer
+"Why doesn't simply deleting 'gender' or 'race' from tabular data guarantee a fair model?","Correlated proxy features (like zip code, school, or browsing history) can still encode the protected attribute."
+"Why is global accuracy insufficient for fairness auditing?","High overall accuracy can hide severe error-rate disparities on minority subgroups; always evaluate subgroup TPR/FPR."
+"What is the difference between interpretable models and post-hoc explainability?","Interpretable models (linear regression, shallow trees) are transparent by design; post-hoc tools (SHAP, LIME) approximate feature attributions for black-box models."
+"What is a key privacy risk in LLM/RAG systems?","Memorization of sensitive training PII or cross-tenant document leakage in shared vector databases."

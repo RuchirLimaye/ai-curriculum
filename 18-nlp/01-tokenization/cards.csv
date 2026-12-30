@@ -1,0 +1,11 @@
+question,answer
+"What is the Out-of-Vocabulary (OOV) problem in word-level tokenization?","Words unseen during training cannot be represented and collapse to a single <UNK> token."
+"Why do character-level tokenizers struggle on long documents?","They produce very long sequences, increasing compute and making long-range dependencies harder to learn."
+"How does Byte Pair Encoding (BPE) build its vocabulary?","It starts with characters (or bytes) and iteratively merges the most frequent adjacent pair of symbols."
+"What is the purpose of the end-of-word marker </w> in BPE?","It preserves word boundaries so tokens can be decoded back into exact whitespace-separated words."
+"What is tokenizer fertility?","The average number of tokens produced per word; lower fertility means more compact sequences."
+"Why does byte-level BPE (used in GPT-2/4) guarantee zero OOV tokens?","It starts from the 256 raw UTF-8 bytes, so any Unicode string or emoji can be represented."
+"What happens to BPE fertility when you apply an English tokenizer to Python code?","Fertility spikes because indentation, brackets, and camelCase/snake_case identifiers are rare in English prose."
+"How does WordPiece differ from BPE?","WordPiece picks merges that maximize corpus likelihood (pair_freq / (freq_a * freq_b)) rather than raw pair frequency."
+"Why does tokenization affect LLM arithmetic and spelling?","Numbers and words get split into arbitrary chunks (e.g. '1234' -> '123','4'), hiding character structure."
+"What happens if BPE num_merges is set to 0?","No merges occur, so BPE degenerates into pure character-level tokenization."
