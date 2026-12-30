@@ -40,7 +40,7 @@ def main() -> None:
     (DIST_DIR / "assets").mkdir(parents=True, exist_ok=True)
 
     chapters = []
-    total_lessons = 0
+    all_mods_flat = []
 
     for ch_dir in sorted(p for p in REPO_ROOT.iterdir() if p.is_dir() and CHAPTER_RE.match(p.name)):
         m = CHAPTER_RE.match(ch_dir.name)
@@ -48,10 +48,8 @@ def main() -> None:
         ch_title = extract_title(ch_dir / "README.md", ch_slug)
 
         modules = []
-        # Find subfolders with lesson.md or README.md
         subdirs = sorted(d for d in ch_dir.iterdir() if d.is_dir() and not d.name.startswith((".", "_")))
         for mod_dir in subdirs:
-            # Handle nested quests like 17-specializations/01-reinforcement-learning/01-bandits
             nested = sorted(
                 d for d in mod_dir.iterdir()
                 if d.is_dir() and not d.name.startswith((".", "_")) and (d / "lesson.md").exists()
@@ -67,7 +65,6 @@ def main() -> None:
                 title = extract_title(primary, t.name)
                 md_text = primary.read_text(encoding="utf-8")
 
-                # Copy PNG assets and rewrite relative asset links to /assets/<mod_slug>/
                 assets = []
                 assets_dir = t / "assets"
                 if assets_dir.exists():
@@ -84,8 +81,9 @@ def main() -> None:
                 colab_url = f"{COLAB_BASE}/{rel_path}/lab.ipynb" if (t / "lab.ipynb").exists() else ""
                 cards = read_cards(t / "cards.csv")
 
-                modules.append({
+                mod_obj = {
                     "id": rel_path,
+                    "chapterId": ch_dir.name,
                     "slug": t.name,
                     "title": title,
                     "isQuest": lesson_md.exists(),
@@ -95,19 +93,21 @@ def main() -> None:
                     "scratchCode": scratch_code,
                     "colabUrl": colab_url,
                     "xp": 100 if lesson_md.exists() else 40,
-                })
-                total_lessons += 1
+                }
+                modules.append(mod_obj)
+                all_mods_flat.append({"id": rel_path, "title": title})
 
-        # Also include top-level markdown guides for 00-overview, 13-learning-management, 14-reference
         if not modules:
             for md_file in sorted(ch_dir.glob("*.md")):
                 if md_file.name == "README.md":
                     continue
                 rel_path = md_file.relative_to(REPO_ROOT).as_posix()
-                modules.append({
+                title = extract_title(md_file, md_file.stem)
+                mod_obj = {
                     "id": rel_path,
+                    "chapterId": ch_dir.name,
                     "slug": md_file.stem,
-                    "title": extract_title(md_file, md_file.stem),
+                    "title": title,
                     "isQuest": False,
                     "markdown": md_file.read_text(encoding="utf-8"),
                     "assets": [],
@@ -115,33 +115,39 @@ def main() -> None:
                     "scratchCode": "",
                     "colabUrl": "",
                     "xp": 25,
-                })
-                total_lessons += 1
+                }
+                modules.append(mod_obj)
+                all_mods_flat.append({"id": rel_path, "title": title})
 
-        chapters.append({
-            "id": ch_dir.name,
-            "num": ch_num,
-            "title": ch_title,
-            "modules": modules,
-        })
+        chapters.append({"id": ch_dir.name, "num": ch_num, "title": ch_title, "modules": modules})
+
+    # Add Wikipedia-style prev/next navigation links
+    for i, mod in enumerate(all_mods_flat):
+        prev_m = all_mods_flat[i - 1] if i > 0 else None
+        next_m = all_mods_flat[i + 1] if i + 1 < len(all_mods_flat) else None
+        for ch in chapters:
+            for m_obj in ch["modules"]:
+                if m_obj["id"] == mod["id"]:
+                    m_obj["prev"] = prev_m
+                    m_obj["next"] = next_m
 
     arcade = [
-        {"id": "A1", "title": "Bayesian Number Bot", "chapter": "02-mathematics-for-ai", "target": "02-mathematics-for-ai/04-probability-theory"},
-        {"id": "A2", "title": "Taxi Tip Oracle", "chapter": "03-classical-ml", "target": "03-classical-ml/02-regression"},
-        {"id": "A3", "title": "Penguin Detective", "chapter": "03-classical-ml", "target": "03-classical-ml/03-classification"},
-        {"id": "A4", "title": "Digit Recognizer CNN", "chapter": "04-deep-learning", "target": "04-deep-learning/04-cnn-architectures"},
-        {"id": "A5", "title": "Tiny Shakespeare GPT", "chapter": "04-deep-learning", "target": "04-deep-learning/07-transformers"},
-        {"id": "A6", "title": "VAE Latent Walk", "chapter": "19-generative-models", "target": "19-generative-models/03-variational-autoencoders"},
-        {"id": "A7", "title": "CartPole DQN Agent", "chapter": "17-specializations", "target": "17-specializations/01-reinforcement-learning/05-dqn"},
-        {"id": "A8", "title": "Ask My Database (SQL)", "chapter": "05-data-engineering", "target": "05-data-engineering/09-sql-server-mastery"},
-        {"id": "A9", "title": "Chat With My Notes", "chapter": "18-nlp", "target": "18-nlp/03-contextual-embeddings"},
-        {"id": "A10", "title": "Busbar Counter Capstone", "chapter": "08-computer-vision", "target": "08-computer-vision/13-capstone-busbar-counter"},
+        {"id": "A1", "title": "Bayesian Number Bot", "target": "02-mathematics-for-ai/04-probability-theory"},
+        {"id": "A2", "title": "Taxi Tip Oracle", "target": "03-classical-ml/02-regression"},
+        {"id": "A3", "title": "Penguin Detective", "target": "03-classical-ml/03-classification"},
+        {"id": "A4", "title": "Digit Recognizer CNN", "target": "04-deep-learning/04-cnn-architectures"},
+        {"id": "A5", "title": "Tiny Shakespeare GPT", "target": "04-deep-learning/07-transformers"},
+        {"id": "A6", "title": "VAE Latent Walk", "target": "19-generative-models/03-variational-autoencoders"},
+        {"id": "A7", "title": "CartPole DQN Agent", "target": "17-specializations/01-reinforcement-learning/05-dqn"},
+        {"id": "A8", "title": "Ask My Database (SQL)", "target": "05-data-engineering/09-sql-server-mastery"},
+        {"id": "A9", "title": "Chat With My Notes", "target": "18-nlp/03-contextual-embeddings"},
+        {"id": "A10", "title": "Busbar Counter Capstone", "target": "08-computer-vision/13-capstone-busbar-counter"},
     ]
 
-    payload = {"chapters": chapters, "arcade": arcade, "totalLessons": total_lessons}
+    payload = {"chapters": chapters, "arcade": arcade, "totalLessons": len(all_mods_flat)}
     (DIST_DIR / "data.json").write_text(json.dumps(payload), encoding="utf-8")
     shutil.copy2(SRC_HTML, DIST_DIR / "index.html")
-    print(f"Built web/dist/: {len(chapters)} chapters, {total_lessons} lessons/modules.")
+    print(f"Built web/dist/: {len(chapters)} chapters, {len(all_mods_flat)} lessons/modules.")
 
 
 if __name__ == "__main__":

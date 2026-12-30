@@ -1,0 +1,18 @@
+services:
+  personal-studio:
+    build:
+      context: ..
+      dockerfile: personal/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - APP_MODE=personal
+      - PERSONAL_DATA_DIR=/app/data
+      - PERSONAL_WORKSPACE_DIR=/app/workspace
+    volumes:
+      # '..' resolves to the repository root relative to personal/
+      - ..:/app/workspace
+      - personal_data:/app/data
+
+volumes:
+  personal_data:

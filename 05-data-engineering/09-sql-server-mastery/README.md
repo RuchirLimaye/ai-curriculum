@@ -1,6 +1,6 @@
 # SQL Server Mastery (Optional 6-Level Side-Quest)
 
-> [`../01-sql-and-databases`](../01-sql-and-databases/README.md) (PostgreSQL + `pgvector`) remains the **core** database track. This module is an optional 6-level T-SQL side-quest that culminates in **Arcade A8: "Ask My Database"**.
+> [`../01-sql-and-databases`](../01-sql-and-databases/README.md) (PostgreSQL + `pgvector`) remains the **core** database track. This module is an optional 6-level T-SQL side-quest that culminates in **Arcade A8: "Ask My Database"**. Start with the full walkthrough in [`lesson.md`](lesson.md).
 
 ---
 
