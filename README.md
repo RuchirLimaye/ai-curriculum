@@ -21,7 +21,16 @@ make setup     # Create .venv and install requirements/core.txt
 make test      # Run all module test suites
 make check     # Verify CATALOG.md and navigation links
 make progress  # Show current XP, level, and completed lessons
+make web       # Build web/dist/ (manifest, lazy modules, cards, assets)
+make serve-web # Build and serve Public Wiki locally on :8080
 ```
+
+## Interactive Web Portal (Public Wiki & Personal Studio)
+
+This curriculum includes an interactive React/KaTeX/Mermaid learning portal (`web/`) that runs in two modes—see **[PORTAL_GUIDE.md](PORTAL_GUIDE.md)** for full setup and feature details:
+
+- **Public Wiki Mode (`make serve-web`):** Static site for Cloudflare/GitHub Pages with ephemeral in-browser Python (`Pyodide`), SM-2 flashcards, and `localStorage` XP.
+- **Personal Studio Mode (`docker compose -f personal/docker-compose.yml up --build`):** Local FastAPI + SQLite edition (`http://127.0.0.1:8000`) with real Python/PyTorch execution, `matplotlib` plot output, saved run history, SM-2 persistence, and a weekly Markdown journal.
 
 ## Folder map
 
