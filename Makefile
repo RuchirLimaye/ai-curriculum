@@ -1,4 +1,4 @@
-.PHONY: setup test check progress
+.PHONY: setup test check progress web serve-web
 
 PYTHON := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
@@ -15,3 +15,9 @@ check:
 
 progress:
 	$(PYTHON) tools/progress.py
+
+web:
+	$(PYTHON) web/build_data.py
+
+serve-web: web
+	$(PYTHON) -m http.server 8080 --directory web/dist

@@ -35,6 +35,7 @@ class RunRequest(BaseModel):
 
 
 class SM2Card(BaseModel):
+    lesson_id: str = ""
     card_idx: int
     interval: float
     ease: float
@@ -83,6 +84,7 @@ def api_run(req: RunRequest) -> dict[str, Any]:
         exit_code=result["exit_code"],
     )
     saved["timed_out"] = result["timed_out"]
+    saved["images"] = result.get("images", [])
     return saved
 
 

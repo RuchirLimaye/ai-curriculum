@@ -4,10 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Quest — Interactive Learning Portal</title>
+  <script>
+    window.tailwind = { config: { darkMode: 'class' } };
+  </script>
   <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -18,73 +23,300 @@
     .preserve-3d { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.4,2,.6,1); }
     .rotate-y-180 { transform: rotateY(180deg); }
     .backface-hidden { backface-visibility: hidden; }
-    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(14px); }
-    .prose pre { background: #0f172a !important; border: 1px solid rgba(148,163,184,0.2); border-radius: 0.75rem; }
+    .glass-dark { background: rgba(15, 23, 42, 0.82); backdrop-filter: blur(14px); }
+    .glass-light { background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(14px); }
+    .prose pre { position: relative; background: #0d1117 !important; border: 1px solid rgba(148,163,184,0.2); border-radius: 0.75rem; padding-top: 2rem; }
+    .copy-btn { position: absolute; top: 0.45rem; right: 0.5rem; font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(51,65,85,0.85); color: #e2e8f0; cursor: pointer; border: 1px solid rgba(148,163,184,0.25); }
+    .copy-btn:hover { background: rgba(79,70,229,0.8); }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500/30 transition-colors">
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useMemo, useRef } = React;
+    const { useState, useEffect, useMemo, useRef, useCallback } = React;
+    const GITHUB_BLOB_BASE = 'https://github.com/RuchirLimaye/ai-curriculum/blob/main';
 
-    function FlashcardDeck({ cards, lessonId, isPersonal, sm2Map, onSm2Update }) {
-      const [idx, setIdx] = useState(0);
-      const [flipped, setFlipped] = useState(false);
-      const [known, setKnown] = useState(() => {
-        try { return JSON.parse(localStorage.getItem('known_' + lessonId) || '[]'); } catch { return []; }
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function addDaysISO(days) {
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() + Math.max(1, Math.round(days)));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function computeSm2(prev, quality) {
+      let ease = prev?.ease ?? 2.5;
+      let interval = prev?.interval ?? 0;
+      if (quality < 3) {
+        interval = 1;
+      } else if (interval <= 0) {
+        interval = 1;
+      } else if (interval === 1) {
+        interval = 6;
+      } else {
+        interval = Math.round(interval * ease);
+      }
+      ease = Math.max(1.3, ease + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
+      return {
+        interval: Number(interval.toFixed(1)),
+        ease: Number(ease.toFixed(2)),
+        next_due: quality === 0 ? todayISO() : addDaysISO(interval),
+      };
+    }
+
+    function sm2Key(lessonId, cardIdx) {
+      return `${lessonId}::${cardIdx}`;
+    }
+
+    function resolveRelativePath(baseId, href) {
+      const cleanHref = href.split('#')[0].split('?')[0];
+      const baseParts = baseId.includes('/') ? baseId.split('/') : [baseId];
+      // If baseId is a file like 00-overview/roadmap, its dir is 00-overview; if it's a module dir, start from it
+      const stack = baseId.endsWith('.md') ? baseParts.slice(0, -1) : [...baseParts];
+      for (const seg of cleanHref.split('/')) {
+        if (!seg || seg === '.') continue;
+        if (seg === '..') stack.pop();
+        else stack.push(seg);
+      }
+      return stack.join('/');
+    }
+
+    function parseHash() {
+      const h = window.location.hash || '#/';
+      if (h.startsWith('#/review')) return { view: 'review', lessonId: null, tab: 'lesson' };
+      if (h.startsWith('#/lesson/')) {
+        const rest = h.slice('#/lesson/'.length);
+        const [rawId, qs] = rest.split('?');
+        const params = new URLSearchParams(qs || '');
+        return { view: 'lesson', lessonId: decodeURIComponent(rawId), tab: params.get('tab') || 'lesson' };
+      }
+      return { view: 'home', lessonId: null, tab: 'lesson' };
+    }
+
+    function renderMarkdownSafe(md) {
+      if (!md) return '';
+      const mathTokens = [];
+      const codeTokens = [];
+      // 1. Protect fenced & inline code so math regex never touches code
+      let safe = md.replace(/```[\s\S]*?```|`[^`\n]+`/g, (m) => {
+        const idx = codeTokens.length;
+        codeTokens.push(m);
+        return `@@CODE_TOK_${idx}@@`;
       });
+      // 2. Protect LaTeX blocks before marked parses _ and *
+      safe = safe.replace(/\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?!\s)([^\n$]*?\S)\$/g, (m) => {
+        const idx = mathTokens.length;
+        mathTokens.push(m);
+        return `@@MATH_TOK_${idx}@@`;
+      });
+      // 3. Restore code blocks for marked
+      safe = safe.replace(/@@CODE_TOK_(\d+)@@/g, (_, i) => codeTokens[Number(i)]);
+      let html = marked.parse(safe);
+      // 4. Restore raw LaTeX tokens
+      html = html.replace(/@@MATH_TOK_(\d+)@@/g, (_, i) => mathTokens[Number(i)]);
+      return html;
+    }
 
-      useEffect(() => { setIdx(0); setFlipped(false); }, [lessonId]);
-      if (!cards || cards.length === 0) return null;
-      const card = cards[idx];
+    function MarkdownView({ markdown, currentModId, allModuleIds, onNavigate, onSwitchTab, dark }) {
+      const ref = useRef(null);
+      const html = useMemo(() => renderMarkdownSafe(markdown), [markdown]);
 
-      const markKnown = async () => {
-        const next = known.includes(idx) ? known.filter(i => i !== idx) : [...known, idx];
-        setKnown(next);
-        localStorage.setItem('known_' + lessonId, JSON.stringify(next));
-        if (isPersonal && onSm2Update) onSm2Update(lessonId, idx);
+      useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        if (window.renderMathInElement) {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true },
+            ],
+            throwOnError: false,
+          });
+        }
+
+        // Syntax highlighting + copy button
+        el.querySelectorAll('pre').forEach((pre) => {
+          const codeEl = pre.querySelector('code');
+          if (!codeEl) return;
+          if (codeEl.classList.contains('language-mermaid')) return;
+          if (window.hljs) {
+            try { window.hljs.highlightElement(codeEl); } catch {}
+          }
+          if (!pre.querySelector('.copy-btn')) {
+            const btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.type = 'button';
+            btn.textContent = 'Copy';
+            btn.onclick = () => {
+              navigator.clipboard?.writeText(codeEl.textContent || '');
+              btn.textContent = 'Copied!';
+              setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+            };
+            pre.appendChild(btn);
+          }
+        });
+
+        // Mermaid diagrams with per-diagram error boundary
+        const mermaidBlocks = Array.from(el.querySelectorAll('code.language-mermaid'));
+        if (mermaidBlocks.length > 0 && window.mermaid) {
+          mermaid.initialize({ startOnLoad: false, theme: dark ? 'dark' : 'default' });
+          mermaidBlocks.forEach(async (codeEl, idx) => {
+            const src = codeEl.textContent || '';
+            const pre = codeEl.parentElement;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'my-6 flex justify-center overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/80 p-4';
+            try {
+              const { svg } = await mermaid.render(`mmd-${Date.now()}-${idx}`, src);
+              wrapper.innerHTML = svg;
+              pre.replaceWith(wrapper);
+            } catch {
+              // Keep code block intact if mermaid syntax fails
+            }
+          });
+        }
+      }, [html, dark]);
+
+      const handleClick = (e) => {
+        const a = e.target.closest('a');
+        if (!a) return;
+        const href = a.getAttribute('href');
+        if (!href) return;
+        if (href.startsWith('http://') || href.startsWith('https://')) {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noreferrer');
+          return;
+        }
+        e.preventDefault();
+        if (href.startsWith('#')) {
+          const target = ref.current?.querySelector(href) || document.getElementById(href.slice(1));
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        const tabMatch = href.match(/^(?:\.\/)?(notes|cheatsheet|worksheet|solutions)\.md$/i);
+        if (tabMatch && onSwitchTab) {
+          onSwitchTab(tabMatch[1].toLowerCase());
+          return;
+        }
+        const resolved = resolveRelativePath(currentModId || '', href);
+        const candidates = [
+          resolved,
+          resolved.replace(/\/(README|lesson)\.md$/i, ''),
+          resolved.replace(/\.md$/i, ''),
+        ];
+        for (const c of candidates) {
+          if (allModuleIds.has(c)) {
+            onNavigate(c);
+            return;
+          }
+        }
+        window.open(`${GITHUB_BLOB_BASE}/${resolved}`, '_blank', 'noreferrer');
       };
 
       return (
-        <div className="mt-10 rounded-2xl border border-indigo-500/30 bg-slate-900/70 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-indigo-300">🔁 Recall Deck ({known.length}/{cards.length} mastered)</h3>
-            <span className="text-xs text-slate-400">Card {idx + 1}/{cards.length} · Click to flip</span>
+        <div
+          ref={ref}
+          onClick={handleClick}
+          className="prose dark:prose-invert prose-indigo max-w-none prose-img:rounded-xl prose-img:border prose-img:border-slate-200 dark:prose-img:border-slate-800"
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      );
+    }
+
+    function FlashcardDeck({ cards, lessonId, sm2Map, onRateCard }) {
+      const [idx, setIdx] = useState(0);
+      const [flipped, setFlipped] = useState(false);
+
+      useEffect(() => { setIdx(0); setFlipped(false); }, [lessonId]);
+
+      const rate = useCallback((quality) => {
+        if (!cards || !cards[idx]) return;
+        onRateCard(lessonId, idx, quality);
+        setFlipped(false);
+        setIdx((i) => (i + 1) % cards.length);
+      }, [cards, idx, lessonId, onRateCard]);
+
+      useEffect(() => {
+        const onKey = (e) => {
+          if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+          if (!cards || cards.length === 0) return;
+          if (e.code === 'Space') { e.preventDefault(); setFlipped((f) => !f); }
+          else if (e.code === 'ArrowRight') { setFlipped(false); setIdx((i) => (i + 1) % cards.length); }
+          else if (e.code === 'ArrowLeft') { setFlipped(false); setIdx((i) => (i - 1 + cards.length) % cards.length); }
+          else if (e.key === '1') rate(0);
+          else if (e.key === '2') rate(3);
+          else if (e.key === '3') rate(4);
+          else if (e.key === '4') rate(5);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, [cards, rate]);
+
+      if (!cards || cards.length === 0) return null;
+      const card = cards[idx];
+      const state = sm2Map[sm2Key(lessonId, idx)];
+      const masteredCount = cards.filter((_, i) => (sm2Map[sm2Key(lessonId, i)]?.interval || 0) >= 6).length;
+
+      return (
+        <div className="mt-10 rounded-2xl border border-indigo-500/30 bg-white dark:bg-slate-900/70 p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 className="text-lg font-bold text-indigo-600 dark:text-indigo-300">🔁 SM-2 Recall Deck ({masteredCount}/{cards.length} strong)</h3>
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Card {idx + 1}/{cards.length} · Space to flip · 1–4 to rate
+              {state?.next_due ? ` · Due ${state.next_due}` : ''}
+            </span>
           </div>
-          <div onClick={() => setFlipped(!flipped)} className="perspective cursor-pointer select-none">
-            <div className={`preserve-3d relative min-h-[150px] w-full rounded-xl ${flipped ? 'rotate-y-180' : ''}`}>
-              <div className="backface-hidden absolute inset-0 flex flex-col justify-center rounded-xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-6">
-                <span className="text-xs uppercase tracking-wider text-indigo-400 mb-2">Question</span>
-                <p className="text-base font-medium text-white">{card.q}</p>
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label="Flip flashcard"
+            onClick={() => setFlipped(!flipped)}
+            onKeyDown={(e) => { if (e.key === 'Enter') setFlipped(!flipped); }}
+            className="perspective cursor-pointer select-none focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-xl"
+          >
+            <div className={`preserve-3d relative min-h-[160px] w-full rounded-xl ${flipped ? 'rotate-y-180' : ''}`}>
+              <div className="backface-hidden absolute inset-0 flex flex-col justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-800 dark:to-slate-900 p-6">
+                <span className="text-xs uppercase tracking-wider text-indigo-500 dark:text-indigo-400 mb-2">Question</span>
+                <p className="text-base font-medium text-slate-900 dark:text-white">{card.q}</p>
               </div>
-              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-center rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-950/80 to-slate-900 p-6">
-                <span className="text-xs uppercase tracking-wider text-emerald-400 mb-2">Answer</span>
-                <p className="text-base text-emerald-100">{card.a}</p>
+              <div className="backface-hidden rotate-y-180 absolute inset-0 flex flex-col justify-center rounded-xl border border-emerald-500/40 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/80 dark:to-slate-900 p-6">
+                <span className="text-xs uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">Answer</span>
+                <p className="text-base text-emerald-950 dark:text-emerald-100">{card.a}</p>
               </div>
             </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex gap-2">
-              <button onClick={() => { setFlipped(false); setIdx((idx - 1 + cards.length) % cards.length); }} className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700">← Prev</button>
-              <button onClick={() => { setFlipped(false); setIdx((idx + 1) % cards.length); }} className="rounded-lg bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700">Next →</button>
+              <button onClick={() => { setFlipped(false); setIdx((idx - 1 + cards.length) % cards.length); }} className="rounded-lg bg-slate-200 dark:bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-300 dark:hover:bg-slate-700">← Prev</button>
+              <button onClick={() => { setFlipped(false); setIdx((idx + 1) % cards.length); }} className="rounded-lg bg-slate-200 dark:bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-300 dark:hover:bg-slate-700">Next →</button>
             </div>
-            <button onClick={markKnown} className={`rounded-lg px-4 py-1.5 text-sm font-medium ${known.includes(idx) ? 'bg-emerald-600 text-white' : 'bg-indigo-600/30 text-indigo-200 hover:bg-indigo-600/50'}`}>
-              {known.includes(idx) ? '✓ Mastered' : (isPersonal ? '✓ Mastered (Save SM-2)' : 'Mark Mastered')}
-            </button>
+            <div className="flex flex-wrap gap-1.5">
+              <button onClick={() => rate(0)} className="rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-300 border border-rose-500/30 px-2.5 py-1 text-xs font-semibold hover:bg-rose-500/25">1 Again</button>
+              <button onClick={() => rate(3)} className="rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 px-2.5 py-1 text-xs font-semibold hover:bg-amber-500/25">2 Hard</button>
+              <button onClick={() => rate(4)} className="rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 px-2.5 py-1 text-xs font-semibold hover:bg-sky-500/25">3 Good</button>
+              <button onClick={() => rate(5)} className="rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 px-2.5 py-1 text-xs font-semibold hover:bg-emerald-500/30">4 Easy</button>
+            </div>
           </div>
         </div>
       );
     }
 
     function Sandbox({ initialCode, lessonId, isPersonal }) {
-      const [code, setCode] = useState(initialCode || 'import numpy as np\nprint("Hello AI Quest!", np.arange(5) ** 2)');
-      const [output, setOutput] = useState(isPersonal ? 'Ready: runs in real Python (PyTorch / sklearn / NumPy) & saves history.' : 'Ephemeral browser sandbox (Pyodide + NumPy). Refresh resets.');
+      const defaultCode = initialCode || 'import numpy as np\nprint("Hello AI Quest!", np.arange(5) ** 2)';
+      const [code, setCode] = useState(defaultCode);
+      const [output, setOutput] = useState(isPersonal ? 'Ready: runs in local Python (PyTorch / sklearn / matplotlib) & saves history.' : 'Ephemeral browser sandbox (Pyodide + NumPy + dynamic imports). Ctrl+Enter to run.');
+      const [images, setImages] = useState([]);
       const [running, setRunning] = useState(false);
       const [runs, setRuns] = useState([]);
 
       useEffect(() => {
         setCode(initialCode || 'import numpy as np\nprint("Hello AI Quest!", np.arange(5) ** 2)');
+        setImages([]);
         if (isPersonal) {
           fetch(`/api/runs?lesson_id=${encodeURIComponent(lessonId)}`).then(r => r.json()).then(d => setRuns(d.runs || [])).catch(() => {});
         }
@@ -92,6 +324,7 @@
 
       const runCode = async () => {
         setRunning(true);
+        setImages([]);
         if (isPersonal) {
           try {
             const res = await fetch('/api/run', {
@@ -100,13 +333,14 @@
             });
             const d = await res.json();
             setOutput((d.stdout || '') + (d.stderr ? '\n[stderr]\n' + d.stderr : '') || `(exit ${d.exit_code})`);
+            setImages(d.images || []);
             const hist = await fetch(`/api/runs?lesson_id=${encodeURIComponent(lessonId)}`).then(r => r.json());
             setRuns(hist.runs || []);
           } catch (e) { setOutput(String(e)); }
           setRunning(false);
           return;
         }
-        setOutput('Loading Pyodide + NumPy...');
+        setOutput('Loading Pyodide runtime...');
         try {
           if (!window._pyodideReady) {
             await new Promise((res, rej) => {
@@ -118,11 +352,42 @@
             await window._pyodide.loadPackage(['numpy']);
             window._pyodideReady = true;
           }
+          await window._pyodide.loadPackagesFromImports(code);
           window._pyodide.runPython('import sys, io\n_b = io.StringIO()\nsys.stdout = _b\nsys.stderr = _b');
           await window._pyodide.runPythonAsync(code);
+          const imgsJson = window._pyodide.runPython(`
+import sys, io, base64, json
+_imgs = []
+if 'matplotlib.pyplot' in sys.modules:
+    import matplotlib.pyplot as _plt
+    for _n in _plt.get_fignums():
+        _buf = io.BytesIO()
+        _plt.figure(_n).savefig(_buf, format='png', bbox_inches='tight', dpi=120)
+        _imgs.append(base64.b64encode(_buf.getvalue()).decode('ascii'))
+    _plt.close('all')
+json.dumps(_imgs)
+`);
+          setImages(JSON.parse(imgsJson));
           setOutput(window._pyodide.runPython('_b.getvalue()') || '(No output)');
         } catch (err) { setOutput(String(err)); }
         setRunning(false);
+      };
+
+      const handleKeyDown = (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runCode();
+          return;
+        }
+        if (e.key === 'Tab') {
+          e.preventDefault();
+          const el = e.target;
+          const start = el.selectionStart;
+          const end = el.selectionEnd;
+          const next = code.slice(0, start) + '  ' + code.slice(end);
+          setCode(next);
+          requestAnimationFrame(() => { el.selectionStart = el.selectionEnd = start + 2; });
+        }
       };
 
       const clearRuns = async () => {
@@ -131,33 +396,40 @@
       };
 
       return (
-        <div className="mt-8 rounded-2xl border border-purple-500/30 bg-slate-900/70 p-6">
+        <div className="mt-8 rounded-2xl border border-purple-500/30 bg-white dark:bg-slate-900/70 p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h3 className="text-lg font-bold text-purple-300">
+            <h3 className="text-lg font-bold text-purple-600 dark:text-purple-300">
               {isPersonal ? '🖥️ Local Python/PyTorch Runner (Personal)' : '🧪 Ephemeral Browser Sandbox (Pyodide)'}
             </h3>
             <div className="flex gap-2">
-              <button onClick={() => setCode(initialCode || '')} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800">Reset Code</button>
+              <button onClick={() => { setCode(defaultCode); setImages([]); }} className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Reset Code</button>
               <button onClick={runCode} disabled={running} className="rounded-lg bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">
-                {running ? 'Running...' : '▶ Run'}
+                {running ? 'Running...' : '▶ Run (Ctrl+Enter)'}
               </button>
             </div>
           </div>
-          <textarea value={code} onChange={e => setCode(e.target.value)} rows={10} spellCheck={false}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 p-4 font-mono text-xs text-slate-200 focus:border-indigo-500 focus:outline-none" />
-          <pre className="mt-3 max-h-48 overflow-auto rounded-xl border border-slate-800 bg-black/70 p-3 font-mono text-xs text-emerald-300">{output}</pre>
+          <textarea value={code} onChange={e => setCode(e.target.value)} onKeyDown={handleKeyDown} rows={10} spellCheck={false}
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950 p-4 font-mono text-xs text-slate-200 focus:border-indigo-500 focus:outline-none" />
+          <pre className="mt-3 max-h-56 overflow-auto rounded-xl border border-slate-800 bg-black/85 p-3 font-mono text-xs text-emerald-300">{output}</pre>
+          {images.length > 0 && (
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {images.map((b64, i) => (
+                <img key={i} src={`data:image/png;base64,${b64}`} alt={`Plot ${i + 1}`} className="rounded-xl border border-slate-700 bg-white" />
+              ))}
+            </div>
+          )}
           {isPersonal && runs.length > 0 && (
-            <div className="mt-4 border-t border-slate-800 pt-3">
+            <div className="mt-4 border-t border-slate-200 dark:border-slate-800 pt-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-semibold text-slate-400">Saved Run History ({runs.length})</span>
-                <button onClick={clearRuns} className="text-xs text-rose-400 hover:underline">Clear History</button>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">Saved Run History ({runs.length})</span>
+                <button onClick={clearRuns} className="text-xs text-rose-500 hover:underline">Clear History</button>
               </div>
               <div className="space-y-1 max-h-32 overflow-auto">
                 {runs.map(r => (
                   <button key={r.id} onClick={() => { setCode(r.code); setOutput(r.stdout || r.stderr); }}
-                    className="w-full flex justify-between rounded bg-slate-950/70 px-2.5 py-1 text-left text-[11px] text-slate-300 hover:bg-slate-800">
+                    className="w-full flex justify-between rounded bg-slate-100 dark:bg-slate-950/70 px-2.5 py-1 text-left text-[11px] text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800">
                     <span>{r.created_at}</span>
-                    <span className={r.exit_code === 0 ? 'text-emerald-400' : 'text-rose-400'}>exit {r.exit_code}</span>
+                    <span className={r.exit_code === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-500'}>exit {r.exit_code}</span>
                   </button>
                 ))}
               </div>
@@ -167,244 +439,490 @@
       );
     }
 
-    function MarkdownView({ markdown }) {
-      const ref = useRef(null);
-      const html = useMemo(() => marked.parse(markdown || ''), [markdown]);
-      useEffect(() => {
-        if (!ref.current) return;
-        if (window.renderMathInElement) {
-          window.renderMathInElement(ref.current, {
-            delimiters: [
-              { left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false },
-              { left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true },
-            ],
-            throwOnError: false,
-          });
-        }
-        ref.current.querySelectorAll('code.language-mermaid').forEach(el => {
-          const div = document.createElement('div');
-          div.className = 'mermaid my-6 flex justify-center rounded-xl bg-slate-900/80 p-4';
-          div.textContent = el.textContent;
-          el.parentElement.replaceWith(div);
-        });
-        if (window.mermaid) {
-          mermaid.initialize({ startOnLoad: false, theme: 'dark' });
-          mermaid.run({ nodes: ref.current.querySelectorAll('.mermaid') });
-        }
-      }, [html]);
-      return <div ref={ref} className="prose prose-invert prose-indigo max-w-none prose-img:rounded-xl prose-img:border prose-img:border-slate-800" dangerouslySetInnerHTML={{ __html: html }} />;
-    }
-
     function App() {
-      const [data, setData] = useState(null);
+      const [manifest, setManifest] = useState(null);
+      const [allCards, setAllCards] = useState([]);
       const [isPersonal, setIsPersonal] = useState(false);
-      const [view, setView] = useState('home');
+      const [route, setRoute] = useState(parseHash);
       const [activeMod, setActiveMod] = useState(null);
+      const [loadingMod, setLoadingMod] = useState(false);
       const [query, setQuery] = useState('');
+      const [filterMode, setFilterMode] = useState('all');
+      const [expandedCh, setExpandedCh] = useState({});
+      const [toc, setToc] = useState([]);
       const [showModal, setShowModal] = useState(false);
-      const [journalText, setJournalText] = useState('');
-      const [showJournal, setShowJournal] = useState(false);
+      const [showResetModal, setShowResetModal] = useState(false);
+      const [journalState, setJournalState] = useState({ open: false, content: '', week: '', weeks: [], preview: false });
+      const [dark, setDark] = useState(() => localStorage.getItem('aiquest_theme') !== 'light');
+      const [lastLessonId, setLastLessonId] = useState(() => localStorage.getItem('aiquest_last_lesson') || '');
       const [completed, setCompleted] = useState(() => {
         try { return JSON.parse(localStorage.getItem('quest_completed') || '[]'); } catch { return []; }
       });
+      const [sm2Map, setSm2Map] = useState(() => {
+        try { return JSON.parse(localStorage.getItem('aiquest_sm2') || '{}'); } catch { return {}; }
+      });
+      const modCacheRef = useRef({});
+      const searchRef = useRef(null);
 
       useEffect(() => {
-        fetch('data.json').then(r => r.json()).then(setData);
+        document.documentElement.classList.toggle('dark', dark);
+        localStorage.setItem('aiquest_theme', dark ? 'dark' : 'light');
+      }, [dark]);
+
+      useEffect(() => {
+        fetch('manifest.json').then(r => r.json()).then(setManifest);
+        fetch('cards.json').then(r => r.json()).then(setAllCards).catch(() => {});
         fetch('/api/mode').then(r => r.ok ? r.json() : null).then(m => {
           if (m && m.mode === 'personal') {
             setIsPersonal(true);
             fetch('/api/progress').then(r => r.json()).then(p => {
-              if (Array.isArray(p.completed)) setCompleted(p.completed);
+              if (Array.isArray(p.completed_lessons)) {
+                setCompleted(p.completed_lessons);
+                localStorage.setItem('quest_completed', JSON.stringify(p.completed_lessons));
+              }
+              if (Array.isArray(p.sm2_cards)) {
+                const map = {};
+                for (const c of p.sm2_cards) {
+                  map[sm2Key(c.lesson_id || '', c.card_idx)] = c;
+                }
+                setSm2Map(prev => ({ ...prev, ...map }));
+              }
             }).catch(() => {});
           }
         }).catch(() => {});
       }, []);
 
-      const openModule = (mod) => { setActiveMod(mod); setView('lesson'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-      const openById = (id) => {
-        if (!data) return;
-        for (const ch of data.chapters) {
-          const found = ch.modules.find(m => m.id === id);
-          if (found) return openModule(found);
+      useEffect(() => {
+        const onHash = () => setRoute(parseHash());
+        window.addEventListener('hashchange', onHash);
+        return () => window.removeEventListener('hashchange', onHash);
+      }, []);
+
+      useEffect(() => {
+        const onKey = (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            searchRef.current?.focus();
+          } else if (e.key === 'Escape') {
+            setShowModal(false);
+            setShowResetModal(false);
+            setJournalState(j => ({ ...j, open: false }));
+          }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+      }, []);
+
+      useEffect(() => {
+        if (route.view !== 'lesson' || !route.lessonId) {
+          setActiveMod(null);
+          return;
         }
+        const id = route.lessonId;
+        localStorage.setItem('aiquest_last_lesson', id);
+        setLastLessonId(id);
+        if (modCacheRef.current[id]) {
+          setActiveMod(modCacheRef.current[id]);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        setLoadingMod(true);
+        fetch(`modules/${id}.json`)
+          .then(r => { if (!r.ok) throw new Error('Not found'); return r.json(); })
+          .then(mod => {
+            modCacheRef.current[id] = mod;
+            setActiveMod(mod);
+            setLoadingMod(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          })
+          .catch(() => { setLoadingMod(false); window.location.hash = '#/'; });
+      }, [route.view, route.lessonId]);
+
+      const activeMarkdown = useMemo(() => {
+        if (!activeMod) return '';
+        if (route.tab === 'lesson') return activeMod.markdown;
+        const found = (activeMod.tabs || []).find(t => t.key === route.tab);
+        return found ? found.markdown : activeMod.markdown;
+      }, [activeMod, route.tab]);
+
+      useEffect(() => {
+        if (route.view !== 'lesson') { setToc([]); return; }
+        const timer = setTimeout(() => {
+          const headings = Array.from(document.querySelectorAll('article h2, article h3')).map((h, i) => {
+            if (!h.id) h.id = 'sec-' + i;
+            return { id: h.id, text: h.textContent, level: h.tagName === 'H3' ? 3 : 2 };
+          });
+          setToc(headings);
+        }, 60);
+        return () => clearTimeout(timer);
+      }, [activeMarkdown, route.view]);
+
+      const allModuleIds = useMemo(() => {
+        const s = new Set();
+        if (manifest) for (const ch of manifest.chapters) for (const m of ch.modules) s.add(m.id);
+        return s;
+      }, [manifest]);
+
+      const navigateToLesson = (id, tab = 'lesson') => {
+        window.location.hash = tab && tab !== 'lesson' ? `#/lesson/${id}?tab=${tab}` : `#/lesson/${id}`;
       };
 
       const toggleComplete = async (mod) => {
-        const next = completed.includes(mod.id) ? completed.filter(x => x !== mod.id) : [...completed, mod.id];
+        const wasDone = completed.includes(mod.id);
+        const next = wasDone ? completed.filter(x => x !== mod.id) : [...completed, mod.id];
         setCompleted(next);
         localStorage.setItem('quest_completed', JSON.stringify(next));
         if (isPersonal) {
           await fetch('/api/progress', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ completed: next }),
+            body: JSON.stringify({ lesson_id: mod.id, completed: !wasDone }),
           });
         }
       };
 
-      const saveSm2 = async (lessonId, cardIdx) => {
-        await fetch('/api/progress', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sm2_card: { lesson_id: lessonId, card_idx: cardIdx } }),
-        });
+      const handleRateCard = async (lessonId, cardIdx, quality) => {
+        const key = sm2Key(lessonId, cardIdx);
+        const updated = computeSm2(sm2Map[key], quality);
+        const nextMap = { ...sm2Map, [key]: { lesson_id: lessonId, card_idx: cardIdx, ...updated } };
+        setSm2Map(nextMap);
+        localStorage.setItem('aiquest_sm2', JSON.stringify(nextMap));
+        if (isPersonal) {
+          await fetch('/api/progress', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sm2_cards: [{ lesson_id: lessonId, card_idx: cardIdx, ...updated }] }),
+          }).catch(() => {});
+        }
       };
 
-      const openJournal = async () => {
-        const res = await fetch('/api/journal').then(r => r.json());
-        setJournalText(res.content || '');
-        setShowJournal(true);
+      const openJournal = async (weekParam) => {
+        const url = weekParam ? `/api/journal?week=${encodeURIComponent(weekParam)}` : '/api/journal';
+        const res = await fetch(url).then(r => r.json());
+        setJournalState({ open: true, content: res.content || '', week: res.week || '', weeks: res.weeks || [], preview: false });
       };
 
       const saveJournal = async () => {
         await fetch('/api/journal', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ content: journalText }),
+          body: JSON.stringify({ week: journalState.week || undefined, content: journalState.content }),
         });
-        setShowJournal(false);
+        setJournalState(j => ({ ...j, open: false }));
+      };
+
+      const confirmReset = async () => {
+        if (isPersonal) {
+          await fetch('/api/reset', { method: 'POST' });
+        }
+        localStorage.removeItem('quest_completed');
+        localStorage.removeItem('aiquest_sm2');
+        localStorage.removeItem('aiquest_last_lesson');
+        setCompleted([]);
+        setSm2Map({});
+        setLastLessonId('');
+        setShowResetModal(false);
       };
 
       const totalXP = useMemo(() => {
-        if (!data) return 0;
+        if (!manifest) return 0;
         let xp = 0;
-        for (const ch of data.chapters) for (const m of ch.modules) if (completed.includes(m.id)) xp += m.xp;
+        for (const ch of manifest.chapters) for (const m of ch.modules) if (completed.includes(m.id)) xp += m.xp;
         return xp;
-      }, [data, completed]);
+      }, [manifest, completed]);
+
+      const dueCards = useMemo(() => {
+        const today = todayISO();
+        return allCards.filter(c => {
+          const st = sm2Map[sm2Key(c.lessonId, c.cardIdx)];
+          return st ? st.next_due <= today : completed.includes(c.lessonId);
+        });
+      }, [allCards, sm2Map, completed]);
 
       const level = totalXP >= 2500 ? 'MIT Researcher' : totalXP >= 1000 ? 'AI Engineer' : totalXP >= 300 ? 'Practitioner' : 'Apprentice';
-      const filteredChapters = useMemo(() => {
-        if (!data) return [];
-        const q = query.trim().toLowerCase();
-        if (!q) return data.chapters;
-        return data.chapters.map(ch => ({
-          ...ch,
-          modules: ch.modules.filter(m => m.title.toLowerCase().includes(q) || ch.title.toLowerCase().includes(q)),
-        })).filter(ch => ch.modules.length > 0);
-      }, [data, query]);
 
-      if (!data) return <div className="flex h-screen items-center justify-center text-indigo-300">Loading AI Quest...</div>;
+      const filteredChapters = useMemo(() => {
+        if (!manifest) return [];
+        const q = query.trim().toLowerCase();
+        return manifest.chapters.map(ch => ({
+          ...ch,
+          modules: ch.modules.filter(m => {
+            if (filterMode === 'quests' && !m.isQuest) return false;
+            if (filterMode === 'sandbox' && !m.hasSandbox) return false;
+            if (filterMode === 'cards' && !m.hasCards) return false;
+            if (filterMode === 'completed' && !completed.includes(m.id)) return false;
+            if (filterMode === 'todo' && completed.includes(m.id)) return false;
+            if (!q) return true;
+            return m.title.toLowerCase().includes(q) || ch.title.toLowerCase().includes(q) || (m.snippet || '').toLowerCase().includes(q);
+          }),
+        })).filter(ch => ch.modules.length > 0);
+      }, [manifest, query, filterMode, completed]);
+
+      const currentChapter = useMemo(() => {
+        if (!manifest || !activeMod) return null;
+        return manifest.chapters.find(c => c.id === activeMod.chapterId) || null;
+      }, [manifest, activeMod]);
+
+      if (!manifest) return <div className="flex h-screen items-center justify-center text-indigo-400 font-semibold">Loading AI Quest...</div>;
 
       return (
         <div className="min-h-screen flex flex-col">
-          <header className="sticky top-0 z-30 border-b border-slate-800/80 glass">
-            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 gap-3">
-              <button onClick={() => setView('home')} className="flex items-center gap-2.5 text-left">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-lg font-bold">⚡</span>
+          <header className={`sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800/80 ${dark ? 'glass-dark' : 'glass-light'}`}>
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 gap-2">
+              <a href="#/" className="flex items-center gap-2.5 text-left shrink-0">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-lg font-bold text-white">⚡</span>
                 <div>
-                  <div className="text-sm font-bold text-white flex items-center gap-2">
+                  <div className="text-sm font-bold flex items-center gap-2">
                     AI Quest
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${isPersonal ? 'bg-emerald-500/20 text-emerald-300' : 'bg-sky-500/20 text-sky-300'}`}>
+                    <span className={`hidden sm:inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${isPersonal ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300' : 'bg-sky-500/20 text-sky-600 dark:text-sky-300'}`}>
                       {isPersonal ? 'Personal Studio' : 'Public Wiki'}
                     </span>
                   </div>
-                  <div className="text-[11px] text-slate-400">Kid-Simple · MIT-Rigorous</div>
+                  <div className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400">Kid-Simple · MIT-Rigorous</div>
                 </div>
-              </button>
-              <div className="flex items-center gap-2.5">
-                <input value={query} onChange={e => { setQuery(e.target.value); setView('home'); }} placeholder="Search 160+ quests..."
-                  className="hidden sm:block w-52 rounded-xl border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-sm text-slate-200 placeholder-slate-500 focus:border-indigo-500 focus:outline-none" />
+              </a>
+
+              <div className="flex items-center gap-2 flex-1 justify-end">
+                <input ref={searchRef} value={query} onChange={e => { setQuery(e.target.value); if (route.view !== 'home') window.location.hash = '#/'; }}
+                  placeholder="Search modules (Cmd+K)..."
+                  className="w-32 sm:w-56 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/90 px-3 py-1.5 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none" />
+                <a href="#/review" className="rounded-xl border border-purple-500/30 bg-purple-500/10 px-2.5 py-1.5 text-xs font-semibold text-purple-600 dark:text-purple-300 hover:bg-purple-500/20 shrink-0">
+                  🔁 Review {dueCards.length > 0 ? `(${dueCards.length})` : ''}
+                </a>
                 {isPersonal ? (
-                  <button onClick={openJournal} className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20">📓 Journal</button>
+                  <button onClick={() => openJournal()} className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-300 hover:bg-emerald-500/20 shrink-0">📓 Journal</button>
                 ) : (
-                  <button onClick={() => setShowModal(true)} className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800">🐳 Run Locally</button>
+                  <button onClick={() => setShowModal(true)} className="hidden md:inline-block rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0">🐳 Local</button>
                 )}
-                <div className="hidden md:flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs">
-                  <span className="font-semibold text-indigo-300">{level}</span>
-                  <span className="font-bold text-amber-300">{totalXP} XP</span>
+                <div className="flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1.5 text-xs shrink-0">
+                  <span className="hidden md:inline font-semibold text-indigo-600 dark:text-indigo-300">{level}</span>
+                  <span className="font-bold text-amber-600 dark:text-amber-300">{totalXP} XP</span>
                 </div>
+                <button onClick={() => setDark(!dark)} aria-label="Toggle theme" className="rounded-xl border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs hover:bg-slate-100 dark:hover:bg-slate-800">
+                  {dark ? '☀️' : '🌙'}
+                </button>
+                {isPersonal && (
+                  <button onClick={() => setShowResetModal(true)} title="Reset Progress" className="rounded-xl border border-rose-500/30 px-2 py-1.5 text-xs text-rose-500 hover:bg-rose-500/10">↺</button>
+                )}
               </div>
             </div>
           </header>
 
-          {view === 'home' ? (
+          {route.view === 'home' && (
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-              <section className="rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950/80 via-slate-900 to-purple-950/60 p-8 mb-10">
-                <span className="inline-block rounded-full bg-indigo-500/20 px-3 py-1 text-xs font-semibold text-indigo-300 mb-3">21 Chapters · {data.totalLessons} Modules · 10 Arcade Projects</span>
-                <h1 className="text-3xl sm:text-5xl font-extrabold text-white mb-4">Master AI by Building, Breaking &amp; Proving It.</h1>
-                <p className="text-slate-300 text-sm sm:text-base max-w-2xl mb-6">
-                  {isPersonal ? 'Personal Studio Mode: your code runs locally with PyTorch/sklearn, run history & SM-2 flashcards are saved to SQLite.' : 'Public Wiki Mode: open-access AI encyclopedia with ephemeral in-browser Python (Pyodide) & zero stored history.'}
+              <section className="rounded-3xl border border-indigo-500/20 bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-indigo-950/80 dark:via-slate-900 dark:to-purple-950/60 p-6 sm:p-8 mb-8">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span className="inline-block rounded-full bg-indigo-500/15 px-3 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300">
+                    {manifest.chapters.length} Chapters · {manifest.totalLessons} Modules · {manifest.totalCards} Flashcards
+                  </span>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    Progress: {completed.length}/{manifest.totalLessons} ({Math.round((completed.length / Math.max(1, manifest.totalLessons)) * 100)}%)
+                  </span>
+                </div>
+                <h1 className="text-3xl sm:text-5xl font-extrabold mb-4">Master AI by Building, Breaking &amp; Proving It.</h1>
+                <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl mb-6">
+                  {isPersonal ? 'Personal Studio Mode: local Python/PyTorch execution, matplotlib plots, SQLite run history, SM-2 flashcards & weekly journal.' : 'Public Wiki Mode: open-access AI encyclopedia with Pyodide in-browser Python & zero stored history.'}
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <button onClick={() => openById('00-overview/00-start-here-ai-for-everyone')} className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Start Chapter 0 →</button>
-                  <button onClick={() => openById('03-classical-ml/02-regression')} className="rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:bg-slate-700">Try Taxi Tip Oracle 🚕</button>
+                  {lastLessonId ? (
+                    <button onClick={() => navigateToLesson(lastLessonId)} className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500">Resume Last Quest →</button>
+                  ) : (
+                    <button onClick={() => navigateToLesson('00-overview/00-start-here-ai-for-everyone')} className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">Start Chapter 0 →</button>
+                  )}
+                  <button onClick={() => navigateToLesson('00-overview/roadmap')} className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-5 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">Curriculum Roadmap 🗺️</button>
+                  <button onClick={() => navigateToLesson('03-classical-ml/02-regression')} className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-5 py-2.5 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-700">Taxi Tip Oracle 🚕</button>
                 </div>
               </section>
 
-              <section className="mb-12">
-                <h2 className="text-xl font-bold text-white mb-4">🕹️ Arcade Project Ladder (A1–A10)</h2>
+              <section className="mb-10">
+                <h2 className="text-xl font-bold mb-4">🕹️ Arcade Project Ladder (A1–A10)</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                  {data.arcade.map(a => (
-                    <button key={a.id} onClick={() => openById(a.target)} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-left hover:border-indigo-500/60">
-                      <div className="text-xs font-bold text-indigo-400 mb-1">{a.id}</div>
-                      <div className="text-sm font-semibold text-white">{a.title}</div>
+                  {manifest.arcade.map(a => (
+                    <button key={a.id} onClick={() => navigateToLesson(a.target)} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 text-left hover:border-indigo-500/60 shadow-sm">
+                      <div className="text-xs font-bold text-indigo-500 dark:text-indigo-400 mb-1">{a.id}</div>
+                      <div className="text-sm font-semibold">{a.title}</div>
                     </button>
                   ))}
                 </div>
               </section>
 
               <section>
-                <h2 className="text-xl font-bold text-white mb-4">📚 All Curriculum Chapters</h2>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <h2 className="text-xl font-bold">📚 All Curriculum Chapters</h2>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[['all', 'All'], ['quests', '⚡ Quests'], ['sandbox', '🧪 Sandbox'], ['cards', '🔁 Cards'], ['todo', 'Todo'], ['completed', '✓ Done']].map(([k, lbl]) => (
+                      <button key={k} onClick={() => setFilterMode(k)}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold border ${filterMode === k ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`}>
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {filteredChapters.map(ch => (
-                    <div key={ch.id} className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 flex flex-col">
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-mono text-indigo-300">Ch {ch.num}</span>
-                        <span className="text-xs text-slate-400">{ch.modules.length} modules</span>
-                      </div>
-                      <h3 className="text-base font-bold text-white mb-3">{ch.title}</h3>
-                      <div className="space-y-1.5 flex-1">
-                        {ch.modules.slice(0, 6).map(m => (
-                          <button key={m.id} onClick={() => openModule(m)} className="w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-800/90 text-slate-300 hover:text-white">
-                            <span className="truncate pr-2">{m.isQuest ? '⚡ ' : '📄 '}{m.title}</span>
-                            {completed.includes(m.id) && <span className="text-emerald-400">✓</span>}
+                  {filteredChapters.map(ch => {
+                    const isExp = !!expandedCh[ch.id] || !!query.trim() || filterMode !== 'all';
+                    const shown = isExp ? ch.modules : ch.modules.slice(0, 6);
+                    const doneInCh = ch.modules.filter(m => completed.includes(m.id)).length;
+                    const pct = Math.round((doneInCh / Math.max(1, ch.modules.length)) * 100);
+                    return (
+                      <div key={ch.id} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-5 flex flex-col shadow-sm">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-mono text-indigo-600 dark:text-indigo-300">Ch {ch.num}</span>
+                          <span className="text-xs text-slate-500 dark:text-slate-400">{doneInCh}/{ch.modules.length} done</span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-800 mb-3 overflow-hidden">
+                          <div className="h-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+                        </div>
+                        <h3 className="text-base font-bold mb-3">{ch.title}</h3>
+                        <div className="space-y-1 flex-1">
+                          {shown.map(m => (
+                            <button key={m.id} onClick={() => navigateToLesson(m.id)} className="w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-800/90 text-slate-700 dark:text-slate-300">
+                              <span className="truncate pr-2">{m.isQuest ? '⚡ ' : '📄 '}{m.title}</span>
+                              <span className="flex items-center gap-1 shrink-0">
+                                {m.hasSandbox && <span title="Has Sandbox">🧪</span>}
+                                {completed.includes(m.id) && <span className="text-emerald-500 font-bold">✓</span>}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                        {ch.modules.length > 6 && !query.trim() && filterMode === 'all' && (
+                          <button onClick={() => setExpandedCh(p => ({ ...p, [ch.id]: !p[ch.id] }))}
+                            className="mt-3 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline text-left">
+                            {isExp ? 'Show fewer ↑' : `Show all ${ch.modules.length} modules ↓`}
                           </button>
-                        ))}
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             </main>
-          ) : (
-            <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <button onClick={() => setView('home')} className="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-1.5 text-sm text-slate-300 hover:text-white">← All Chapters</button>
-                <div className="flex items-center gap-2">
-                  {activeMod.colabUrl && <a href={activeMod.colabUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-1.5 text-xs font-semibold text-amber-300">Open in Colab ↗</a>}
-                  <button onClick={() => toggleComplete(activeMod)} className={`rounded-xl px-4 py-1.5 text-xs font-semibold ${completed.includes(activeMod.id) ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}>
-                    {completed.includes(activeMod.id) ? `✓ Completed (+${activeMod.xp} XP)` : `Complete Quest (+${activeMod.xp} XP)`}
-                  </button>
+          )}
+
+          {route.view === 'review' && (
+            <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+              <div className="mb-6 flex items-center justify-between">
+                <a href="#/" className="rounded-xl border border-slate-300 dark:border-slate-800 px-3.5 py-1.5 text-sm">← Back Home</a>
+                <span className="text-sm font-semibold text-purple-500">{dueCards.length} cards due today</span>
+              </div>
+              {dueCards.length === 0 ? (
+                <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-10 text-center">
+                  <h2 className="text-2xl font-bold mb-2">🎉 All Caught Up!</h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">Complete a quest with flashcards or rate cards to build your SM-2 review queue.</p>
                 </div>
-              </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">From: <button onClick={() => navigateToLesson(dueCards[0].lessonId)} className="text-indigo-500 hover:underline font-semibold">{dueCards[0].lessonTitle}</button></div>
+                  <FlashcardDeck cards={[dueCards[0]]} lessonId={dueCards[0].lessonId} sm2Map={sm2Map} onRateCard={(lid, _, q) => handleRateCard(lid, dueCards[0].cardIdx, q)} />
+                </div>
+              )}
+            </main>
+          )}
 
-              <article className="rounded-3xl border border-slate-800 bg-slate-900/50 p-6 sm:p-10">
-                <MarkdownView markdown={activeMod.markdown} />
-              </article>
+          {route.view === 'lesson' && (
+            <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
+              {loadingMod || !activeMod ? (
+                <div className="py-20 text-center text-indigo-400">Loading module...</div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                  {/* Left Sticky Chapter Sidebar */}
+                  {currentChapter && (
+                    <aside className="hidden lg:block lg:col-span-3 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-4">
+                      <div className="text-xs font-bold uppercase tracking-wider text-indigo-500 mb-2">Ch {currentChapter.num} · {currentChapter.title}</div>
+                      <div className="space-y-1">
+                        {currentChapter.modules.map(m => (
+                          <button key={m.id} onClick={() => navigateToLesson(m.id)}
+                            className={`w-full flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs ${m.id === activeMod.id ? 'bg-indigo-600 text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300'}`}>
+                            <span className="truncate pr-1">{m.title}</span>
+                            {completed.includes(m.id) && <span>✓</span>}
+                          </button>
+                        ))}
+                      </div>
+                    </aside>
+                  )}
 
-              {/* Wikipedia-style Prev/Next Quest Links */}
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {activeMod.prev ? (
-                  <button onClick={() => openById(activeMod.prev.id)} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-left hover:border-indigo-500/50">
-                    <div className="text-[11px] text-slate-400">← Previous Quest</div>
-                    <div className="text-sm font-semibold text-indigo-300 truncate">{activeMod.prev.title}</div>
-                  </button>
-                ) : <div />}
-                {activeMod.next && (
-                  <button onClick={() => openById(activeMod.next.id)} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 text-right hover:border-indigo-500/50">
-                    <div className="text-[11px] text-slate-400">Next Quest →</div>
-                    <div className="text-sm font-semibold text-indigo-300 truncate">{activeMod.next.title}</div>
-                  </button>
-                )}
-              </div>
+                  {/* Main Lesson Column */}
+                  <div className="lg:col-span-9 xl:col-span-7 min-w-0">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                      <a href="#/" className="rounded-xl border border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium">← All Chapters</a>
+                      <div className="flex items-center gap-2">
+                        {activeMod.colabUrl && <a href={activeMod.colabUrl} target="_blank" rel="noreferrer" className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-600 dark:text-amber-300">Open in Colab ↗</a>}
+                        <button onClick={() => toggleComplete(activeMod)} className={`rounded-xl px-4 py-1.5 text-xs font-semibold ${completed.includes(activeMod.id) ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}>
+                          {completed.includes(activeMod.id) ? `✓ Completed (+${activeMod.xp} XP)` : `Complete Quest (+${activeMod.xp} XP)`}
+                        </button>
+                      </div>
+                    </div>
 
-              <FlashcardDeck cards={activeMod.cards} lessonId={activeMod.id} isPersonal={isPersonal} onSm2Update={saveSm2} />
-              <Sandbox initialCode={activeMod.scratchCode} lessonId={activeMod.id} isPersonal={isPersonal} />
+                    {activeMod.tabs && activeMod.tabs.length > 0 && (
+                      <div className="mb-4 flex flex-wrap gap-1.5">
+                        <button onClick={() => navigateToLesson(activeMod.id, 'lesson')}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${route.tab === 'lesson' ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+                          📖 Lesson
+                        </button>
+                        {activeMod.tabs.map(t => (
+                          <button key={t.key} onClick={() => navigateToLesson(activeMod.id, t.key)}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${route.tab === t.key ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+                            {t.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <article className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-6 sm:p-10 shadow-sm">
+                      <MarkdownView
+                        markdown={activeMarkdown}
+                        currentModId={activeMod.id}
+                        allModuleIds={allModuleIds}
+                        onNavigate={(id) => navigateToLesson(id)}
+                        onSwitchTab={(tab) => navigateToLesson(activeMod.id, tab)}
+                        dark={dark}
+                      />
+                    </article>
+
+                    <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {activeMod.prev ? (
+                        <button onClick={() => navigateToLesson(activeMod.prev.id)} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 text-left hover:border-indigo-500/50">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">← Previous Quest</div>
+                          <div className="text-sm font-semibold text-indigo-600 dark:text-indigo-300 truncate">{activeMod.prev.title}</div>
+                        </button>
+                      ) : <div />}
+                      {activeMod.next && (
+                        <button onClick={() => navigateToLesson(activeMod.next.id)} className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 text-right hover:border-indigo-500/50">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">Next Quest →</div>
+                          <div className="text-sm font-semibold text-indigo-600 dark:text-indigo-300 truncate">{activeMod.next.title}</div>
+                        </button>
+                      )}
+                    </div>
+
+                    <FlashcardDeck cards={activeMod.cards} lessonId={activeMod.id} sm2Map={sm2Map} onRateCard={handleRateCard} />
+                    <Sandbox initialCode={activeMod.scratchCode} lessonId={activeMod.id} isPersonal={isPersonal} />
+                  </div>
+
+                  {/* Right Sticky On-This-Page ToC */}
+                  <aside className="hidden xl:block xl:col-span-2 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pl-2">
+                    {toc.length > 0 && (
+                      <div>
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">On this page</div>
+                        <ul className="space-y-1.5 text-xs">
+                          {toc.map(h => (
+                            <li key={h.id} className={h.level === 3 ? 'pl-3' : ''}>
+                              <a href={`#${h.id}`} onClick={(e) => { e.preventDefault(); document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth' }); }}
+                                className="block truncate text-slate-500 dark:text-slate-400 hover:text-indigo-500">
+                                {h.text}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </aside>
+                </div>
+              )}
             </main>
           )}
 
           {showModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setShowModal(false)}>
-              <div className="max-w-lg w-full rounded-2xl border border-slate-700 bg-slate-900 p-6" onClick={e => e.stopPropagation()}>
-                <h3 className="text-lg font-bold text-white mb-2">🐳 Run Personal Studio Locally</h3>
-                <p className="text-xs text-slate-300 mb-4">Run the full Dockerized edition with real PyTorch/sklearn execution, persistent XP, SM-2 flashcards, and a live learning journal:</p>
+            <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setShowModal(false)}>
+              <div className="max-w-lg w-full rounded-2xl border border-slate-700 bg-slate-900 text-slate-100 p-6" onClick={e => e.stopPropagation()}>
+                <h3 className="text-lg font-bold mb-2">🐳 Run Personal Studio Locally</h3>
+                <p className="text-xs text-slate-300 mb-4">Run the full Dockerized edition with real PyTorch/sklearn execution, matplotlib plots, persistent XP, SM-2 flashcards, and a live learning journal:</p>
                 <pre className="rounded-xl bg-slate-950 p-3 text-xs text-emerald-300 overflow-x-auto">python3 web/build_data.py
 docker compose -f personal/docker-compose.yml up --build</pre>
                 <p className="text-xs text-slate-400 mt-3">Then open <code className="text-indigo-300">http://127.0.0.1:8000</code>.</p>
@@ -413,14 +931,47 @@ docker compose -f personal/docker-compose.yml up --build</pre>
             </div>
           )}
 
-          {showJournal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setShowJournal(false)}>
-              <div className="max-w-2xl w-full rounded-2xl border border-emerald-500/30 bg-slate-900 p-6" onClick={e => e.stopPropagation()}>
-                <h3 className="text-lg font-bold text-emerald-300 mb-2">📓 Personal Learning Journal</h3>
-                <textarea value={journalText} onChange={e => setJournalText(e.target.value)} rows={12}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-200" />
+          {showResetModal && (
+            <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setShowResetModal(false)}>
+              <div className="max-w-md w-full rounded-2xl border border-rose-500/40 bg-slate-900 text-slate-100 p-6" onClick={e => e.stopPropagation()}>
+                <h3 className="text-lg font-bold text-rose-400 mb-2">Reset All Personal Progress?</h3>
+                <p className="text-xs text-slate-300 mb-4">This clears completed lessons, SM-2 flashcard schedules, and saved sandbox run history.</p>
+                <div className="flex justify-end gap-2">
+                  <button onClick={() => setShowResetModal(false)} className="rounded-xl border border-slate-700 px-4 py-1.5 text-xs">Cancel</button>
+                  <button onClick={confirmReset} className="rounded-xl bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white">Reset Everything</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {journalState.open && (
+            <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setJournalState(j => ({ ...j, open: false }))}>
+              <div className="max-w-2xl w-full rounded-2xl border border-emerald-500/30 bg-slate-900 text-slate-100 p-6" onClick={e => e.stopPropagation()}>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="text-lg font-bold text-emerald-300">📓 Personal Learning Journal</h3>
+                  <div className="flex items-center gap-2">
+                    {journalState.weeks.length > 0 && (
+                      <select value={journalState.week} onChange={e => openJournal(e.target.value)}
+                        className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200">
+                        {!journalState.weeks.includes(journalState.week) && <option value={journalState.week}>{journalState.week} (current)</option>}
+                        {journalState.weeks.map(w => <option key={w} value={w}>{w}</option>)}
+                      </select>
+                    )}
+                    <button onClick={() => setJournalState(j => ({ ...j, preview: !j.preview }))}
+                      className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300">
+                      {journalState.preview ? 'Edit' : 'Preview'}
+                    </button>
+                  </div>
+                </div>
+                {journalState.preview ? (
+                  <div className="max-h-72 overflow-y-auto rounded-xl border border-slate-700 bg-slate-950 p-4 prose prose-invert prose-sm max-w-none"
+                    dangerouslySetInnerHTML={{ __html: renderMarkdownSafe(journalState.content) }} />
+                ) : (
+                  <textarea value={journalState.content} onChange={e => setJournalState(j => ({ ...j, content: e.target.value }))} rows={12}
+                    className="w-full rounded-xl border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-200" />
+                )}
                 <div className="mt-4 flex justify-end gap-2">
-                  <button onClick={() => setShowJournal(false)} className="rounded-xl border border-slate-700 px-4 py-1.5 text-xs text-slate-300">Cancel</button>
+                  <button onClick={() => setJournalState(j => ({ ...j, open: false }))} className="rounded-xl border border-slate-700 px-4 py-1.5 text-xs text-slate-300">Cancel</button>
                   <button onClick={saveJournal} className="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white">Save to Disk</button>
                 </div>
               </div>

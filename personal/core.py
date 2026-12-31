@@ -76,34 +76,93 @@ def init_db(db_path: str | Path) -> None:
             );
 
             CREATE TABLE IF NOT EXISTS sm2_cards (
-                card_idx INTEGER PRIMARY KEY,
+                lesson_id TEXT NOT NULL DEFAULT '',
+                card_idx INTEGER NOT NULL,
                 interval REAL NOT NULL,
                 ease REAL NOT NULL,
                 next_due TEXT NOT NULL,
-                updated_at TEXT NOT NULL
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (lesson_id, card_idx)
             );
             """
         )
+        # Migrate legacy sm2_cards table lacking lesson_id column if present
+        cols = [r["name"] for r in conn.execute("PRAGMA table_info(sm2_cards)").fetchall()]
+        if "lesson_id" not in cols:
+            conn.executescript(
+                """
+                ALTER TABLE sm2_cards RENAME TO sm2_cards_old;
+                CREATE TABLE sm2_cards (
+                    lesson_id TEXT NOT NULL DEFAULT '',
+                    card_idx INTEGER NOT NULL,
+                    interval REAL NOT NULL,
+                    ease REAL NOT NULL,
+                    next_due TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    PRIMARY KEY (lesson_id, card_idx)
+                );
+                INSERT INTO sm2_cards (lesson_id, card_idx, interval, ease, next_due, updated_at)
+                SELECT '', card_idx, interval, ease, next_due, updated_at FROM sm2_cards_old;
+                DROP TABLE sm2_cards_old;
+                """
+            )
 
 
 def run_python_code(code: str, timeout: int = 10) -> dict[str, Any]:
-    """Execute Python code in an isolated subprocess with a strict timeout."""
+    """Execute Python code in an isolated subprocess with a strict timeout and optional matplotlib capture."""
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
     env.setdefault("MPLBACKEND", "Agg")
+    wrapper = (
+        "import sys, json, base64, io\n"
+        "_user_code = sys.stdin.read()\n"
+        "_ns = {'__name__': '__main__'}\n"
+        "try:\n"
+        "    exec(compile(_user_code, '<sandbox>', 'exec'), _ns)\n"
+        "finally:\n"
+        "    _imgs = []\n"
+        "    if 'matplotlib.pyplot' in sys.modules:\n"
+        "        import matplotlib.pyplot as _plt\n"
+        "        for _num in _plt.get_fignums():\n"
+        "            _buf = io.BytesIO()\n"
+        "            _plt.figure(_num).savefig(_buf, format='png', bbox_inches='tight', dpi=120)\n"
+        "            _imgs.append(base64.b64encode(_buf.getvalue()).decode('ascii'))\n"
+        "        _plt.close('all')\n"
+        "    if _imgs:\n"
+        "        print('\\n__AIQUEST_IMAGES__:' + json.dumps(_imgs))\n"
+    )
     try:
         proc = subprocess.run(
-            [sys.executable, "-c", code],
+            [sys.executable, "-c", wrapper],
+            input=code,
             capture_output=True,
             text=True,
             timeout=timeout,
             env=env,
         )
+        stdout = proc.stdout
+        images: list[str] = []
+        marker = "\n__AIQUEST_IMAGES__:"
+        if marker in stdout:
+            stdout, img_json = stdout.rsplit(marker, 1)
+            try:
+                import json as _json
+                images = _json.loads(img_json.strip())
+            except Exception:
+                images = []
+        elif stdout.startswith("__AIQUEST_IMAGES__:"):
+            try:
+                import json as _json
+                images = _json.loads(stdout[len("__AIQUEST_IMAGES__:"):].strip())
+                stdout = ""
+            except Exception:
+                images = []
         return {
-            "stdout": proc.stdout,
+            "stdout": stdout,
             "stderr": proc.stderr,
             "exit_code": proc.returncode,
             "timed_out": False,
+            "images": images,
         }
     except subprocess.TimeoutExpired as exc:
         stdout = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
@@ -115,6 +174,7 @@ def run_python_code(code: str, timeout: int = 10) -> dict[str, Any]:
             "stderr": stderr,
             "exit_code": 124,
             "timed_out": True,
+            "images": [],
         }
 
 
@@ -196,7 +256,7 @@ def get_progress(db_path: str | Path) -> dict[str, Any]:
             "SELECT lesson_id FROM progress WHERE completed = 1 ORDER BY lesson_id ASC"
         ).fetchall()
         card_rows = conn.execute(
-            "SELECT card_idx, interval, ease, next_due FROM sm2_cards ORDER BY card_idx ASC"
+            "SELECT lesson_id, card_idx, interval, ease, next_due FROM sm2_cards ORDER BY lesson_id ASC, card_idx ASC"
         ).fetchall()
     return {
         "completed_lessons": [row["lesson_id"] for row in lesson_rows],
@@ -244,15 +304,16 @@ def save_progress(
             for card in sm2_cards:
                 conn.execute(
                     """
-                    INSERT INTO sm2_cards (card_idx, interval, ease, next_due, updated_at)
-                    VALUES (?, ?, ?, ?, ?)
-                    ON CONFLICT(card_idx) DO UPDATE SET
+                    INSERT INTO sm2_cards (lesson_id, card_idx, interval, ease, next_due, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(lesson_id, card_idx) DO UPDATE SET
                         interval = excluded.interval,
                         ease = excluded.ease,
                         next_due = excluded.next_due,
                         updated_at = excluded.updated_at
                     """,
                     (
+                        str(card.get("lesson_id") or lesson_id or ""),
                         int(card["card_idx"]),
                         float(card["interval"]),
                         float(card["ease"]),

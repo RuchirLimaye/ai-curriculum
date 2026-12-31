@@ -79,6 +79,17 @@ class TestPersonalCore(unittest.TestCase):
         self.assertEqual(len(state["sm2_cards"]), 2)
         self.assertEqual(state["sm2_cards"][0]["interval"], 6.0)
 
+        # Verify per-lesson SM-2 isolation
+        state2 = save_progress(
+            self.db_path,
+            lesson_id="02-math/01-linalg",
+            completed=True,
+            sm2_cards=[
+                {"lesson_id": "02-math/01-linalg", "card_idx": 0, "interval": 12.0, "ease": 2.7, "next_due": "2027-01-12"},
+            ],
+        )
+        self.assertEqual(len(state2["sm2_cards"]), 3)
+
         record_run(self.db_path, "01-foundations/01-python", "print(1)", "1\n", "", 0)
         reset_personal_data(self.db_path)
 
